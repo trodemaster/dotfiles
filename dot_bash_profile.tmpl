@@ -198,7 +198,7 @@ else
   # set path for ubuntu VM
   # same Go layout as macOS: GOPATH=~/Developer/go, so `go install` lands in ~/Developer/go/bin (~/go/bin kept as a fallback)
   export GOPATH={{ .chezmoi.homeDir }}/Developer/go
-  export PATH=$PATH:/usr/local/go/bin:{{ .chezmoi.homeDir }}/Developer/go/bin:{{ .chezmoi.homeDir }}/go/bin:{{ .chezmoi.homeDir }}/.local/bin:{{ .chezmoi.homeDir }}/script:{{ .chezmoi.homeDir }}/Developer/machine-cfg/scripts:{{ .chezmoi.homeDir }}/Developer/machine-cfg/{{ .chezmoi.hostname }}/scripts
+  export PATH=$PATH:/usr/local/go/bin:{{ .chezmoi.homeDir }}/Developer/go/bin:{{ .chezmoi.homeDir }}/go/bin:{{ .chezmoi.homeDir }}/.local/bin:{{ .chezmoi.homeDir }}/script:{{ .chezmoi.homeDir }}/Developer/machine-cfg/scripts:{{ .chezmoi.homeDir }}/Developer/machine-cfg/{{ .chezmoi.hostname }}/scripts{{ if hasPrefix "blakelab" .chezmoi.hostname }}:{{ .chezmoi.homeDir }}/Developer/machine-cfg/blakelab/scripts{{ end }}
 fi
 
 {{ end -}}
