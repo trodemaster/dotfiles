@@ -58,3 +58,8 @@ Library/Application Support/Code/User/mcp.json
 {{- if not (stat (joinPath .chezmoi.homeDir "Developer/machine-cfg/rex/hosts.lua")) }}
 .config/rex/hosts.lua
 {{- end }}
+
+# rex CLI is a link into Rex.app; skip where the app isn't installed (and on Linux, where it ships as a package)
+{{- if or (ne .chezmoi.os "darwin") (not (stat "/Applications/Rex.app")) }}
+.local/bin/rex
+{{- end }}
