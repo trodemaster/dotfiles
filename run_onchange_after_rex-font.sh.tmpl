@@ -1,0 +1,22 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+# Set Rex's terminal font and size from the Ghostty config, so Rex follows Ghostty.
+# Rex keeps these in its preferences (Settings > Terminal), not in init.lua, which can't set fonts yet.
+# Reruns when the Ghostty config template changes. Restart Rex to pick up new values.
+# ghostty config hash: {{ include "dot_config/ghostty/config.tmpl" | sha256sum }}
+set -e
+
+GHOSTTY_CONFIG="{{ .chezmoi.homeDir }}/.config/ghostty/config"
+[ -f "$GHOSTTY_CONFIG" ] || exit 0
+
+font=$(sed -n 's/^font-family *= *//p' "$GHOSTTY_CONFIG" | head -1 | tr -d '"')
+size=$(sed -n 's/^font-size *= *//p' "$GHOSTTY_CONFIG" | head -1)
+if [ -z "$font" ] || [ -z "$size" ]; then
+  echo "rex-font: no font-family/font-size in $GHOSTTY_CONFIG; leaving Rex alone" >&2
+  exit 0
+fi
+
+defaults write com.superlogical.rex Workspace.terminalFontName -string "$font"
+defaults write com.superlogical.rex Workspace.terminalFontPointSize -float "$size"
+echo "rex-font: $font $size (restart Rex to apply)"
+{{- end }}
