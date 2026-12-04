@@ -23,7 +23,7 @@ Never mix modes within a section. If a how-to needs to explain a concept, put th
 ## Write sentences the reader can act on
 
 - Define every term a non-expert might not know in the same sentence where it first appears. Include abbreviations. Do not send the reader to a glossary.
-- Write steps as commands, one action per step. "Open Settings." "Choose GitHub." "Click Install and Authorize." In the last example, **Install and Authorize** is one button label.
+- Write steps as commands, one action per step. Number them when there is more than one, even if the source is a paragraph. "Open Settings." "Choose GitHub." "Click Install and Authorize." In the last example, **Install and Authorize** is one button label.
 - Say where before what: "In Settings, click Publish," not "Click Publish, which is in Settings."
 - Name the place. Use the actual menu, tab, or button label instead of "on the left," "over there," or another screen direction that might change.
 - Put reasons in a separate sentence or paragraph, never inside a step. If the reader needs background, use a separate explanation block.
@@ -33,7 +33,7 @@ Never mix modes within a section. If a how-to needs to explain a concept, put th
 
 ## Cover failures next to the step
 
-For every step that can fail, say what failure looks like and what to do next. Put a short recovery note directly below the step so its command still asks for one action. Name the missing item, error message, or other sign the reader can see. Give a specific next action. Do not guess the cause or invent a fix.
+For every step that can fail, put a separate, indented sentence immediately below its command: "If [what the reader sees], [what to do next]." Name the missing item, error message, or other sign the reader can see. Give a specific next action. Do not save all recovery advice for the end of the guide. Do not guess the cause or invent a fix.
 
 Example: "If the repository, the place where your project files are stored, is missing from the list, check which GitHub account is signed in. If the account is right, ask the project owner to give that account access."
 
@@ -44,6 +44,8 @@ Do not use these words or phrases in your own prose: "leverage," "utilize," "rob
 When Blake flags a new word or phrase as agent English, add it to this list in the maintained source copy of `SKILL.md`. Add it once and use the updated list on the current draft.
 
 ## Check before delivering
+
+Run each check on the draft. Fix anything that fails before you send it.
 
 1. Count the em dashes in your draft. The count must be zero.
 2. List every term a non-expert would not know. Check that each is defined in the sentence where it first appears.
