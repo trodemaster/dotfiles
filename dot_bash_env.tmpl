@@ -32,6 +32,8 @@ if command -v direnv &>/dev/null; then
     while IFS= read -r -d '' _kv; do
       _key=${_kv%%=*}
       [[ $_key =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || continue
+      # Hardened hosts set TMOUT readonly in /etc/profile.d; direnv's env copy of it can't be re-exported.
+      [[ $(declare -p "$_key" 2>/dev/null) =~ ^declare\ -[a-zA-Z]*r ]] && continue
       export "$_kv"
       _out_keys+="$_key"$'\n'
       _n=$((_n + 1))
