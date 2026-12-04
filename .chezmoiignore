@@ -53,3 +53,8 @@ Library/Application Support/Code/User/mcp.json
 {{- if not (stat (printf "%s/Developer/machine-cfg/aws/config" .chezmoi.homeDir)) }}
 .aws/config
 {{- end }}
+
+# Rex hosts list lives in machine-cfg; skip the link if this checkout has none
+{{- if not (stat (joinPath .chezmoi.homeDir "Developer/machine-cfg/rex/hosts.lua")) }}
+.config/rex/hosts.lua
+{{- end }}

@@ -1,0 +1,10 @@
+-- Rex config, managed by chezmoi (dotfiles/dot_config/rex/init.lua.tmpl).
+-- Docs: https://www.superlogical.com/rex/docs/customize/config
+-- Check with `rex config check`, apply with `rex config reload`.
+--
+-- Font and size are not settable here yet (rex.set only handles resume rules);
+-- they live in Rex's Settings > Terminal.
+
+-- Remote hosts come from machine-cfg/rex/hosts.lua, symlinked next to this file.
+-- Missing on checkouts that don't have it, so load it without failing.
+pcall(require, "hosts")
