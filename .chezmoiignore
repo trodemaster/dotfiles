@@ -45,8 +45,18 @@ Library/Application Support/Code/User/mcp.json
 .claude/settings.local.json
 {{- end }}
 
-{{- if not (stat (joinPath .chezmoi.homeDir "Developer/machine-cfg/copilot")) }}
-.copilot
+{{- if not (stat (joinPath .chezmoi.homeDir "Developer/machine-cfg/copilot/copilot-instructions.md")) }}
+.copilot/copilot-instructions.md
+{{- end }}
+{{- if not (stat (joinPath .chezmoi.homeDir "Developer/machine-cfg/copilot/mcp-config.json")) }}
+.copilot/mcp-config.json
+{{- end }}
+{{- if not (stat (joinPath .chezmoi.homeDir "Developer/machine-cfg/copilot/permissions-config.json")) }}
+.copilot/permissions-config.json
+{{- end }}
+{{- $hasCopilotSettings := or (stat (joinPath .chezmoi.homeDir "Developer/machine-cfg" .chezmoi.hostname "copilot/settings.json")) (stat (joinPath .chezmoi.homeDir "Developer/machine-cfg/copilot/settings.json")) }}
+{{- if not $hasCopilotSettings }}
+.copilot/settings.json
 {{- end }}
 
 # skip if machine-cfg/aws hasn't been populated on this checkout yet

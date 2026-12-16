@@ -59,12 +59,43 @@ sync_skills "$DOTFILES_SKILLS_SRC" "$CLAUDE_SKILLS_DST"
 sync_skills "$MACHINE_SKILLS_SRC" "$CODEX_SKILLS_DST"
 sync_skills "$DOTFILES_SKILLS_SRC" "$CODEX_SKILLS_DST"
 
+# sync_hooks <src_dir> <dst_dir>
+# Symlinks *.json hook files from src into dst and removes stale symlinks from src.
+sync_hooks() {
+  local src="$1" dst="$2"
+  [ -d "$src" ] || return 0
+  mkdir -p -m 700 "$dst"
+  for hook_file in "$src"/*.json; do
+    [ -f "$hook_file" ] || continue
+    local hook_name link_path
+    hook_name=$(basename "$hook_file")
+    link_path="$dst/$hook_name"
+    if [ -L "$link_path" ] && [ "$(readlink "$link_path")" != "$hook_file" ]; then
+      rm "$link_path"
+    fi
+    if [ ! -e "$link_path" ] && [ ! -L "$link_path" ]; then
+      ln -s "$hook_file" "$link_path"
+    fi
+  done
+  for link in "$dst"/*; do
+    [ -L "$link" ] || continue
+    local target
+    target=$(readlink "$link")
+    if [[ "$target" == "$src/"* ]] && [ ! -f "$target" ]; then
+      rm "$link"
+    fi
+  done
+}
+
 # Copilot cannot enforce hard user-level denials around direct credential helpers.
 # Credentialed skills must use an approved MCP or opaque helper boundary.
 COPILOT_EXCLUDED_SKILLS="close-security-ticket disabled meeting-prep wiz"
-if [ -d "$MACHINE_CFG_DIR/copilot" ]; then
+if [ -L "{{ .chezmoi.homeDir }}/.copilot" ]; then
+  echo "skills: ~/.copilot is still a symlink; migrate it to a real directory before syncing" >&2
+elif [ -d "$MACHINE_CFG_DIR/copilot" ]; then
   sync_skills "$MACHINE_SKILLS_SRC" "$COPILOT_SKILLS_DST" "$COPILOT_EXCLUDED_SKILLS"
   sync_skills "$DOTFILES_SKILLS_SRC" "$COPILOT_SKILLS_DST" "$COPILOT_EXCLUDED_SKILLS"
+  sync_hooks "$MACHINE_CFG_DIR/copilot/hooks" "{{ .chezmoi.homeDir }}/.copilot/hooks"
 fi
 
 # Obsidian plugins — link machine-cfg/obsisian/plugins/* into any vault that exists
