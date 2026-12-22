@@ -1,7 +1,4 @@
-#!/bin/bash
-
-
+#!/usr/bin/env bash
+set -euo pipefail
 
 sudo port clean -f --all all
-
-exit 0 

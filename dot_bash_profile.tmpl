@@ -118,16 +118,6 @@ if [ -f ${HOME}/Library/Containers/com.maxgoedjen.Secretive.SecretAgent ]; then
   export SSH_AUTH_SOCK=${HOME}/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh
 fi
 
-# Powerline-go
-function _update_ps1() {
-  PS1="$(/usr/local/bin/powerline-go -error $? -jobs $(jobs -p | wc -l))"
-  set "?"
-}
-
-if [ "$TERM" != "linux" ] && [ -f "/usr/local/bin/powerline-go" ]; then
-  PROMPT_COMMAND="_update_ps1; $PROMPT_COMMAND"
-fi
-
 {{ end -}}
 
 {{- if eq .chezmoi.os "linux" -}}
@@ -176,16 +166,6 @@ if command -v findmnt >/dev/null 2>&1; then
   unset _chezmoi_tmp_options
 fi
 
-# Powerline-go
-function _update_ps1() {
-  PS1="$(/usr/local/bin/powerline-go -error $? -jobs $(jobs -p | wc -l))"
-  set "?"
-}
-
-if [ "$TERM" != "linux" ] && [ -f "/usr/local/bin/powerline-go" ]; then
-  PROMPT_COMMAND="_update_ps1; $PROMPT_COMMAND"
-fi
-
 # do $CODESPACES or ubuntu specific things
 if [[ "${CODESPACES}" == "true" ]]; then
   # set code alias to use the codespaces remote cli
@@ -208,6 +188,16 @@ fi
 # conditional aliases (after PATH is fully set)
 if command -v eza &>/dev/null; then
   alias ls="eza -1 -l -F --icons=auto"
+fi
+
+# Powerline-go
+function _update_ps1() {
+  PS1="$(/usr/local/bin/powerline-go -error $? -jobs $(jobs -p | wc -l))"
+  set "?"
+}
+
+if [ "$TERM" != "linux" ] && [ -f "/usr/local/bin/powerline-go" ]; then
+  PROMPT_COMMAND="_update_ps1; $PROMPT_COMMAND"
 fi
 
 # setup direnv

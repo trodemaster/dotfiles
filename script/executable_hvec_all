@@ -1,7 +1,11 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-# Exit on any error
-set -e
+# encode is not part of these dotfiles; it comes from machine-cfg/scripts on PATH
+if ! command -v encode >/dev/null; then
+    echo "encode not found on PATH" >&2
+    exit 1
+fi
 
 # Check if a directory path was provided
 if [ $# -eq 0 ]; then
@@ -53,8 +57,8 @@ process_file() {
     # Check if video format is not HEVC
     if [[ "$VIDEO_FORMAT" != "HEVC" ]]; then
         echo "Converting file to H265: $FILEZ_ON_DISK"
-        echo "running: ~/script/encode -p \"$FILEZ_ON_DISK\" -o \"${BASE_NAME}.hvec.mp4\" -T -D"
-        if ! ~/script/encode -p "$FILEZ_ON_DISK" -o "${BASE_NAME}.hvec.mp4" -T -D; then
+        echo "running: encode -p \"$FILEZ_ON_DISK\" -o \"${BASE_NAME}.hvec.mp4\" -T -D"
+        if ! encode -p "$FILEZ_ON_DISK" -o "${BASE_NAME}.hvec.mp4" -T -D; then
             echo "Error: Encode command failed"
             echo "Debug information:"
             echo "  Input file: $FILEZ_ON_DISK"
@@ -67,8 +71,8 @@ process_file() {
     # If file format is Matroska and already is HEVC convert to fast start mp4
     elif [ "$FILE_FORMAT" = "Matroska" ]; then
         echo "Converting Matroska to MP4: $FILEZ_ON_DISK"
-        echo "running: ~/script/encode -p \"$FILEZ_ON_DISK\" -o \"${BASE_NAME}.mp4\" -M -D"
-        if ! ~/script/encode -p "$FILEZ_ON_DISK" -o "${BASE_NAME}.mp4" -M -D; then
+        echo "running: encode -p \"$FILEZ_ON_DISK\" -o \"${BASE_NAME}.mp4\" -M -D"
+        if ! encode -p "$FILEZ_ON_DISK" -o "${BASE_NAME}.mp4" -M -D; then
             echo "Error: Encode command failed"
             echo "Debug information:"
             echo "  Input file: $FILEZ_ON_DISK"
