@@ -146,7 +146,14 @@ fi
 
 # macports selfupdate after config
 if [[ -e /opt/local/bin/port ]]; then
-  sudo /opt/local/bin/port selfupdate
+  # -v: without it or a terminal, MacPorts 2.12.7 crashes unpacking a ports tree fetched over http
+  # (can't read "verboseflag")
+  sudo /opt/local/bin/port -v selfupdate || echo "Warning: port selfupdate failed"
+  # that crash leaves an empty tree that counts as up to date, so only a forced sync refills it
+  if ! /opt/local/bin/port -q list bash 2>/dev/null | grep -q .; then
+    echo "The ports tree is empty, forcing a sync..."
+    sudo /opt/local/bin/port -v -f sync || echo "Warning: port sync failed"
+  fi
 fi
 
 # macports packages to install
@@ -290,6 +297,13 @@ if ! [[ -f /usr/local/bin/powerline-go ]]; then
     chmod +x "${TMPDIR}powerline-go"
     sudo mv "${TMPDIR}powerline-go" /usr/local/bin/
   fi
+fi
+
+# Without MacPorts bash the ports script can't run, so MacPorts itself is not working. Fail, so that
+# chezmoi stops here and runs this script again on the next apply. Other ports that fail only warn.
+if ! [[ -x /opt/local/bin/bash ]]; then
+  echo "Error: MacPorts did not install bash; fix the errors above and run chezmoi apply again" >&2
+  exit 1
 fi
 
 {{ end }}
