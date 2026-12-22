@@ -1,4 +1,4 @@
-#!/bin/env bash
+#!/usr/bin/env bash
 if [[ "$(uname)" == "Darwin" ]]; then
   echo "Hell yeah macOS doesn't have snapd!"
 fi

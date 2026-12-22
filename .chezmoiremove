@@ -1,2 +1,17 @@
-# retired scripts
+# Scripts this repo used to install. ~/script comes before machine-cfg/scripts on PATH, so a
+# leftover copy can hide a current script of the same name.
+script/encode
+script/gprestart
+script/hv
+script/install_cursor_server
+script/installtokenhelper
+script/installvault
+script/machinecfg
+script/machinecfg_template
 script/macpython
+script/macsl
+script/rosetta
+script/test
+script/vaultrestartlocal
+script/vaultserver
+script/vl

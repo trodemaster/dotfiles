@@ -1,4 +1,4 @@
-#!/bin/env bash
+#!/usr/bin/env bash
 if [[ "$(uname)" == "Darwin" ]]; then
   echo "This is for ubuntu only"
   exit 1
