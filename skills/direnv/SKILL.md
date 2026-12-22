@@ -29,7 +29,7 @@ The direnv resolution block (function definitions + the `cd` wrapper, below) is 
 
 ## The Core Mechanism
 
-Claude Code sets `BASH_ENV=~/.bash_env` in `machine-cfg/claude/settings.json`:
+Claude Code sets `BASH_ENV=~/.bash_env` in `machine-cfg/claude/settings.json` (as `@HOME@/.bash_env`; the real path is filled in at each apply):
 
 ```json
 "env": {

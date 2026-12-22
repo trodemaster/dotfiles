@@ -9,9 +9,11 @@ Chezmoi-managed dotfiles repo. `chezmoi apply` renders templates and runs script
 | Path | What it is |
 |---|---|
 | `home/.chezmoi.toml.tmpl` | chezmoi's own config. After it changes, each host needs one `chezmoi update --init` |
-| `home/.chezmoiscripts/` | every `run_*` script |
+| `home/.chezmoiscripts/` | every `run_*` script. Setup is split by topic (`run_onchange_darwin-NN-*`, `run_onchange_ubuntu-NN-*`), so an edit reruns only that topic. End each with `exit 0` unless a failure should stop the apply |
 | `home/.hooks/` | run by chezmoi around `apply`, `update`, `diff`, `status` (see machine-cfg below) |
 | `home/.chezmoiexternal.toml` | files downloaded from a URL (`powerline-go`). Pin versions: a "latest" lookup makes every chezmoi command fail offline |
+
+**chezmoi versions:** `.chezmoiversion` is the oldest that works; an older chezmoi refuses to run at all. `run_onchange_ubuntu-30-chezmoi.sh.tmpl` upgrades Ubuntu hosts to its `WANT` version. Raise `WANT` first, and `.chezmoiversion` only once hosts have it.
 
 A script named `run_everytime_before_x` is not a "before" script. chezmoi only reads `before_`/`after_` right after `run_`, `run_once_` or `run_onchange_`.
 
@@ -20,14 +22,14 @@ A script named `run_everytime_before_x` is not a "before" script. chezmoi only r
 | Prefix/suffix | Effect |
 |---|---|
 | `dot_` | Maps to `~/.` — e.g. `dot_bash_profile.tmpl` → `~/.bash_profile` |
-| `symlink_` | Creates a symlink — e.g. `dot_aws/symlink_config.tmpl` → `~/.aws/config -> ...` |
+| `symlink_` | Creates a symlink — e.g. `dot_local/bin/symlink_rex.tmpl` → `~/.local/bin/rex -> ...` |
 | `.tmpl` | Rendered as a Go template before writing |
 | `run_everytime_` | Shell script run on every `chezmoi apply` |
 | `run_onchange_` | Shell script run when its content changes |
 | `run_once_` | Shell script run exactly once (tracked in chezmoi state) |
 
 `machine-cfg` is a separate repo at `~/Developer/machine-cfg` with a different upstream per system type (work vs personal). Many dotfile templates pull in machine-cfg content at render time.
-When that checkout or a link's source file is absent, `home/.chezmoiignore` skips the symlink target (and lets chezmoi remove a link that is already dangling), and the skills script still syncs dotfiles-owned skills to Claude but skips Copilot's missing target.
+Every use of it is optional: with no checkout, everything here still applies. The git name and email, Claude, Copilot and AWS settings, and Obsidian plugins all live there, not here.
 
 **`docs/machine-cfg.md` is the definition of the machine-cfg layout**, shared by the work and personal repos. When a change here adds, moves or drops something read from machine-cfg, or changes one of the files it tells people to copy, update it in the same commit. Keep private details out of it.
 
@@ -48,7 +50,7 @@ Claude Code skills live in two places depending on scope:
 | `dotfiles/skills/<name>/` | Common — applies on all systems (work and personal) | cross-environment tools |
 | `machine-cfg/skills/<name>/` | Work- or personal-focused — machine-cfg has separate upstreams per system type | Adobe-specific, infra tools |
 
-`run_everytime_skills.sh.tmpl` runs on every `chezmoi apply` and syncs both sources into `~/.claude/skills/` and `~/.copilot/skills/` as symlinks. machine-cfg skills are applied first; dotfiles skills add to but cannot override them. Copilot projects only reviewed local skills that do not require credentials or unavailable hosted MCP connectors.
+`run_everytime_skills.sh.tmpl` runs on every `chezmoi apply` and syncs both sources into `~/.claude/skills/` as symlinks. machine-cfg skills are applied first; dotfiles skills add to but cannot override them. A machine-cfg that uses Copilot links these on to `~/.copilot/skills/` itself, minus the skills in its `copilot/excluded-skills`.
 
 All cross-agent skill entry files must be named exactly `SKILL.md`, including case. Claude may tolerate other casing, but Copilot does not.
 

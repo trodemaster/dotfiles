@@ -45,6 +45,8 @@ Skip this section if you have no `machine-cfg` repository, the private project t
    chezmoi apply
    ```
 
+Your git name and email come from `machine-cfg/gitconfig`. Without it, git asks for them at your first commit. Set them with `git config --file ~/Developer/machine-cfg/gitconfig user.name "Your Name"`, and the same for `user.email`.
+
 To make a new `machine-cfg`, or to see what goes in one, read the [machine-cfg reference](docs/machine-cfg.md).
 
 ## Get the latest settings

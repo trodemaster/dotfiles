@@ -14,7 +14,7 @@
 ## Rules
 
 - The checkout is always at `~/Developer/machine-cfg`. The path is fixed in dotfiles.
-- Every file is optional. dotfiles works with any of them missing, or with no machine-cfg at all.
+- dotfiles works with any of these files missing, or with no machine-cfg at all.
 - The repository is private, but it is still not a place for passwords, tokens or private keys.
 - Names are exact, including `obsisian`, which is a misspelling the scripts depend on.
 - `<host>` means the machine's name up to the first dot. To see it, run `chezmoi execute-template '{{ .chezmoi.hostname }}'`.
@@ -41,9 +41,15 @@ machine-cfg/
 ├── scripts/                    commands added to PATH
 │   └── chezmoi-cfg *
 ├── skills/<name>/SKILL.md      agent skills
-├── claude/settings.json
-├── aws/config
+├── claude/
+│   ├── settings.json           Claude settings for every machine
+│   ├── settings.darwin.json    added on macOS
+│   └── settings.linux.json     added on Linux
 ├── rex/hosts.lua
+├── obsisian/
+│   ├── vaults                  names of the vaults to link plugins into
+│   └── plugins/<name>/
+├── aws/config
 ├── copilot/
 │   ├── settings.json
 │   ├── copilot-instructions.md
@@ -51,10 +57,11 @@ machine-cfg/
 │   ├── permissions-config.json
 │   ├── vscode-mcp.json
 │   ├── vscode-agent-settings.json
+│   ├── excluded-skills         skills Copilot must not get
 │   └── hooks/*.json
-├── obsisian/plugins/<name>/
 ├── <family>/                   shared by machines named <family>-<anything>
 │   ├── bash_profile
+│   ├── claude/settings.json
 │   └── scripts/
 └── <host>/                     one machine
     ├── bash_env
@@ -88,7 +95,7 @@ PATH is worked out during an apply. After you create a new `scripts/` directory,
 
 | File | Where it goes | Shared and host |
 | --- | --- | --- |
-| `gitconfig` | Included at the end of `~/.gitconfig`, so its values win | Shared only. Read live |
+| `gitconfig` | Included at the end of `~/.gitconfig`, so its values win. **Put your name and email here.** dotfiles does not set them, and git refuses to commit without them | Shared only. Read live |
 | `ssh_config` | Included by `~/.ssh/config` | Host first, then shared. The first value found wins. Read live |
 | `authorized_keys` | A marked block in `~/.ssh/authorized_keys`, the list of keys allowed to log in | Shared, then host. Lines outside the block are kept |
 
@@ -102,30 +109,12 @@ ssh password login is turned off only when `~/.ssh/authorized_keys` contains a k
 | --- | --- | --- |
 | `portlist` | On macOS, installs the listed MacPorts packages. MacPorts is a package manager | Both. Removing a line does not uninstall anything |
 
-### Agents
-
-| File | Where it goes | Shared and host |
-| --- | --- | --- |
-| `skills/<name>/` | Linked into `~/.claude/skills/`, and into `~/.copilot/skills/` if there is a `copilot/` directory | Shared only. A skill here wins over a dotfiles skill of the same name |
-| `copilot/settings.json` | Merged into `~/.copilot/settings.json` | Host replaces shared |
-| `copilot/copilot-instructions.md` | Linked to `~/.copilot/copilot-instructions.md` | Shared only |
-| `copilot/mcp-config.json` | Linked to `~/.copilot/mcp-config.json` | Shared only |
-| `copilot/permissions-config.json` | Linked to `~/.copilot/permissions-config.json` | Shared only |
-| `copilot/hooks/*.json` | Linked into `~/.copilot/hooks/` | Shared only |
-| `copilot/vscode-mcp.json` | On macOS, linked to `mcp.json` in the VS Code user settings folder | Shared only |
-| `copilot/vscode-agent-settings.json` | Merged into the VS Code user `settings.json`. Its values win | Shared only |
-
-In `~/.copilot/settings.json`, these keys keep the machine's own value: `model`, `effortLevel`, `theme`, `timelineExpansion`, `enabledPlugins`, `extraKnownMarketplaces`.
-
-These skill names are never linked for Copilot: `close-security-ticket`, `disabled`, `meeting-prep`, `wiz`. The list is in `home/.chezmoiscripts/run_everytime_skills.sh.tmpl` in dotfiles.
-
 ### Other
 
-| File | What it does |
-| --- | --- |
-| `aws/config` | Linked to `~/.aws/config` |
-| `obsisian/plugins/<name>/` | Linked into `.obsidian/plugins/` of each known Obsidian vault that exists. Obsidian is a notes app, and a vault is a folder of notes |
-| `<host>/scripts/ghostty-activate` | On an Ubuntu desktop, its presence turns on the Mac-style keyboard setup: Command acts as Ctrl, and F-keys open apps. It must open or focus the Ghostty terminal |
+| File | What it does | Shared and host |
+| --- | --- | --- |
+| `skills/<name>/` | Linked into `~/.claude/skills/` | Shared only. A skill here wins over a dotfiles skill of the same name |
+| `<host>/scripts/ghostty-activate` | On an Ubuntu desktop, its presence turns on the Mac-style keyboard setup: Command acts as Ctrl, and F-keys open apps. It must open or focus the Ghostty terminal | Host only |
 
 ## Files machine-cfg installs itself
 
@@ -133,21 +122,57 @@ After each plain `chezmoi apply`, `update`, `diff` or `status`, dotfiles runs ch
 
 | File | Where it goes | Shared and host |
 | --- | --- | --- |
-| `claude/settings.json` | Merged into `~/.claude/settings.json` | Host replaces shared |
+| `claude/settings*.json` | Merged into `~/.claude/settings.json` | All are added together. See below |
 | `rex/hosts.lua` | Linked to `~/.config/rex/hosts.lua`. Rex is a terminal app | Shared only |
 | `<host>/skhdrc` | On macOS, linked to `~/.skhdrc`, the keyboard shortcuts for skhd | Host only |
+| `obsisian/plugins/<name>/` | Linked into each vault named in `obsisian/vaults`. Obsidian is a notes app, and a vault is a folder of notes | Shared only |
+
+A machine-cfg that needs AWS or GitHub Copilot settings, usually the work one, can also install these. They need the [extra files](#extra-files-for-aws-and-copilot).
+
+| File | Where it goes | Shared and host |
+| --- | --- | --- |
+| `aws/config` | Linked to `~/.aws/config` | Shared only |
+| `copilot/settings.json` | Merged into `~/.copilot/settings.json` | A host file replaces the shared one, which must also exist |
+| `copilot/copilot-instructions.md`, `mcp-config.json`, `permissions-config.json` | Linked into `~/.copilot/` | Shared only |
+| `copilot/hooks/*.json` | Linked into `~/.copilot/hooks/` | Shared only |
+| `copilot/excluded-skills` | Names of skills Copilot must not get, one per line. Every other skill in `~/.claude/skills/` is also linked into `~/.copilot/skills/`. **Without this file, no skills are linked** | Shared only |
+| `copilot/vscode-mcp.json` | On macOS, linked to `mcp.json` in the VS Code user settings folder | Shared only |
+| `copilot/vscode-agent-settings.json` | Merged into the VS Code user `settings.json`. Its values win | Shared only |
+
+In `~/.copilot/settings.json`, these keys keep the machine's own value: `model`, `effortLevel`, `theme`, `timelineExpansion`, `enabledPlugins`, `extraKnownMarketplaces`.
 
 Work and personal may install different files this way. **Never install a file here that dotfiles also installs.** Each would overwrite the other.
 
 ### How Claude settings are merged
 
+First, the files in the repository are combined, in this order:
+
+1. `claude/settings.json`, for every machine. This one must exist.
+2. `claude/settings.darwin.json` on macOS, or `claude/settings.linux.json` on Linux.
+3. `<family>/claude/settings.json`.
+4. `<host>/claude/settings.json`.
+
+Put each setting in the first file where it is true for every machine that reads it. Each later file only needs what is different:
+
+| In a later file | Effect |
+| --- | --- |
+| A list, such as `permissions.allow` | Its entries are added to the earlier ones |
+| An object, meaning a group of settings in `{ }` | Its keys are merged with the earlier ones |
+| Any other value | Replaces the earlier one |
+| `"key!": value` | Replaces a whole list or object instead of adding to it |
+| `"key": null` | Drops the key |
+
+In any file, `@HOME@` stands for the home folder. Use it instead of a real path, so one file works on every machine.
+
+The result is then merged with the machine's own `~/.claude/settings.json`:
+
 | Tier | Keys | Which value is used |
 | --- | --- | --- |
-| Managed | Every key in the repository file that is not listed below | The repository's, at every apply |
-| Local | `model`, `modelSettings`, `effortLevel`, `theme`, `tui`, `agentPushNotifEnabled`, and any key the repository file does not have | The machine's. The repository's is used only on a machine with no settings yet |
+| Managed | Every key in the repository's files that is not listed below | The repository's, at every apply |
+| Local | `model`, `modelSettings`, `effortLevel`, `theme`, `tui`, `agentPushNotifEnabled`, and any key the repository's files do not have | The machine's. The repository's is used only on a machine with no settings yet |
 | Combined | `enabledPlugins`, `extraKnownMarketplaces` | Both. The machine's value wins for an entry that is in both |
 
-Claude never writes to the repository, so changing models causes no git changes. A managed key deleted from the repository file stays on each machine until you delete it there.
+Claude never writes to the repository, so changing models causes no git changes. A managed key deleted from the repository stays on each machine until you delete it there.
 
 ## File formats
 
@@ -163,6 +188,7 @@ export GH_CONFIG_DIR="$HOME/.config/gh-work"
 
 ```ini
 [user]
+	name = Me
 	email = me@work.example
 ```
 
@@ -209,19 +235,23 @@ description: What it does, and when an agent should use it.
 ---
 ```
 
-**`claude/settings.json`** is a normal Claude Code settings file. Use one file per machine, or one shared file. These entries connect it to dotfiles:
+**`claude/settings.json`** is a normal Claude Code settings file, plus the additions under [How Claude settings are merged](#how-claude-settings-are-merged). These entries connect it to dotfiles:
 
 ```json
 {
-  "env": { "BASH_ENV": "/Users/me/.bash_env" },
+  "env": { "BASH_ENV": "@HOME@/.bash_env" },
   "statusLine": { "type": "command", "command": "claude-statusline" },
   "sandbox": { "excludedCommands": ["direnv *"] }
 }
 ```
 
-- `BASH_ENV` loads `~/.bash_env` for Claude's commands. It needs the full path, so machines with different home folders need their own files.
+- `BASH_ENV` loads `~/.bash_env` for Claude's commands.
 - `claude-statusline` must be built once on each machine. See "Status Line Tools" in the dotfiles `CLAUDE.md`.
 - `skills/direnv/SKILL.md` in dotfiles explains the `direnv` entry. direnv loads settings for each project folder.
+
+Check that each file is valid with `jq . <file>`. An invalid one stops the apply with an error.
+
+**`obsisian/vaults` and `copilot/excluded-skills`** have one name per line. A vault name is its path inside your home folder.
 
 **`rex/hosts.lua`** has one entry per remote machine.
 
@@ -236,7 +266,7 @@ You need dotfiles installed first. See the [README](../README.md).
 1. Create the repository folders:
 
    ```bash
-   mkdir -p ~/Developer/machine-cfg && cd ~/Developer/machine-cfg && git init -b main && mkdir -p scripts skills claude home/dot_claude home/dot_config/rex
+   mkdir -p ~/Developer/machine-cfg && cd ~/Developer/machine-cfg && git init -b main && mkdir -p scripts skills claude home/.chezmoiscripts home/dot_claude home/dot_config/rex
    ```
 
 2. Create each file under [Files to copy](#files-to-copy), with exactly the contents shown.
@@ -247,7 +277,7 @@ You need dotfiles installed first. See the [README](../README.md).
    chmod +x scripts/chezmoi-cfg
    ```
 
-4. Add the files you need from [File formats](#file-formats). Start with `claude/settings.json`, `ssh_config` and `gitconfig`.
+4. Add the files you need from [File formats](#file-formats). Start with `gitconfig`, `claude/settings.json` and `ssh_config`.
 
 5. Stop other users from changing the ssh settings:
 
@@ -324,6 +354,8 @@ scriptTempDir = "~/.cache/chezmoi-machine-cfg/tmp"
 # Claude's session data must stay out of git. Only its settings are kept.
 claude/*
 !claude/settings.json
+!claude/settings.darwin.json
+!claude/settings.linux.json
 
 # Obsidian plugin settings differ per machine
 obsisian/plugins/*/data.json
@@ -340,17 +372,28 @@ exec chezmoi --config "$HOME/Developer/machine-cfg/chezmoi.toml" "$@"
 `home/.chezmoiignore`
 
 ```
-{{- /* Skip a target when this checkout has no file for it. */ -}}
+{{- /* Skip a target when this checkout has no file for it. The same on work and personal: a line for a
+target this repo does not install does nothing. */ -}}
 {{- $cfg := .chezmoi.workingTree }}
-{{- $host := joinPath $cfg .chezmoi.hostname }}
-{{- if or (ne .chezmoi.os "darwin") (not (stat (joinPath $host "skhdrc"))) }}
+{{- $links := dict
+  ".skhdrc" (joinPath .chezmoi.hostname "skhdrc")
+  ".config/rex/hosts.lua" "rex/hosts.lua"
+  ".claude/settings.json" "claude/settings.json"
+  ".aws/config" "aws/config"
+  ".copilot/settings.json" "copilot/settings.json"
+  ".copilot/copilot-instructions.md" "copilot/copilot-instructions.md"
+  ".copilot/mcp-config.json" "copilot/mcp-config.json"
+  ".copilot/permissions-config.json" "copilot/permissions-config.json"
+  "Library/Application Support/Code/User/mcp.json" "copilot/vscode-mcp.json"
+}}
+{{- range $target, $source := $links }}
+{{-   if not (stat (joinPath $cfg $source)) }}
+{{ $target }}
+{{-   end }}
+{{- end }}
+{{- if ne .chezmoi.os "darwin" }}
 .skhdrc
-{{- end }}
-{{- if not (stat (joinPath $cfg "rex/hosts.lua")) }}
-.config/rex/hosts.lua
-{{- end }}
-{{- if not (or (stat (joinPath $host "claude/settings.json")) (stat (joinPath $cfg "claude/settings.json"))) }}
-.claude/settings.json
+Library/
 {{- end }}
 ```
 
@@ -370,44 +413,98 @@ exec chezmoi --config "$HOME/Developer/machine-cfg/chezmoi.toml" "$@"
 
 ```bash
 #!/usr/bin/env bash
-# Two tiers for ~/.claude/settings.json. stdin = the live file, stdout = the new one.
-#   managed  every key in the repo file, except the local ones: the repo wins
-#   local    the keys below, and any key the repo file doesn't have: the live file wins
-# Local keys in the repo file only seed a host that has no settings yet. For plugins, entries the
-# live file lacks are added. A managed key deleted from the repo file stays in the live file.
-{{- $src := joinPath .chezmoi.workingTree .chezmoi.hostname "claude/settings.json" }}
-{{- if not (stat $src) }}{{ $src = joinPath .chezmoi.workingTree "claude/settings.json" }}{{ end }}
-SRC={{ $src | quote }}
+# Builds ~/.claude/settings.json. stdin = the live file, stdout = the new one.
+#
+# The repo's settings come in layers, each one adding to the layers before it:
+#   claude/settings.json              every host
+#   claude/settings.<os>.json         darwin or linux
+#   <family>/claude/settings.json     hosts named <family>-<anything>
+#   <hostname>/claude/settings.json   one host
+# Objects are merged, lists are joined, and any other value replaces the earlier one. A layer can also
+# say "key!": value to replace a whole list or object, or "key": null to drop a key.
+# @HOME@ in any value becomes the home directory.
+#
+# The result is then merged with the live file:
+#   managed  every key in the repo's settings, except the local ones: the repo wins
+#   local    the keys below, and any key the repo doesn't have: the live file wins
+# Local keys in the repo only seed a host that has no settings yet. For plugins, entries the live file
+# lacks are added. A managed key deleted from the repo stays in the live file.
+{{- $cfg := .chezmoi.workingTree }}
+{{- $family := splitList "-" .chezmoi.hostname | first }}
+{{- $files := list "claude/settings.json" (printf "claude/settings.%s.json" .chezmoi.os) }}
+{{- if ne $family .chezmoi.hostname }}{{ $files = append $files (joinPath $family "claude/settings.json") }}{{ end }}
+{{- $files = append $files (joinPath .chezmoi.hostname "claude/settings.json") }}
+LAYERS=(
+{{- range $files }}
+{{-   $file := joinPath $cfg . }}
+{{-   if stat $file }}
+  {{ $file | quote }}
+{{-   end }}
+{{- end }}
+)
 LOCAL='["model","modelSettings","effortLevel","theme","tui","agentPushNotifEnabled"]'
 ADDITIVE='["enabledPlugins","extraKnownMarketplaces"]'
 
 cur=$(cat; printf x); cur=${cur%x}   # keep trailing newlines
 
 if ! command -v jq >/dev/null 2>&1; then
-  echo "warning: jq not found; ~/.claude/settings.json not merged" >&2
-  if [ -n "$cur" ]; then printf '%s' "$cur"; else cat "$SRC"; fi
+  echo "warning: jq not found; ~/.claude/settings.json not updated. Install jq and apply again" >&2
+  printf '%s' "$cur"
   exit 0
 fi
 
-# new host, or an unreadable live file: start from the repo file
+repo=$(jq -n --arg home "$HOME" '
+  def layer($b): reduce ($b | to_entries[]) as {$key, $value} (.;
+    if $key | endswith("!") then .[$key[:-1]] = $value
+    elif $value == null then del(.[$key])
+    elif ($value | type) == "object" then
+      .[$key] = ((if (.[$key] | type) == "object" then .[$key] else {} end) | layer($value))
+    elif ($value | type) == "array" and (.[$key] | type) == "array" then .[$key] += ($value - .[$key])
+    else .[$key] = $value end);
+  reduce inputs as $l ({}; layer($l))
+  | walk(if type == "string" then gsub("@HOME@"; $home) else . end)
+' "${LAYERS[@]}") || exit 1
+
+# new host, or an unreadable live file: start from the repo's settings
 if ! printf '%s' "$cur" | jq -e 'type == "object"' >/dev/null 2>&1; then
-  cat "$SRC"
+  printf '%s\n' "$repo"
   exit 0
 fi
 
-new=$(jq -n --argjson live "$cur" --slurpfile repo "$SRC" --argjson local "$LOCAL" --argjson additive "$ADDITIVE" '
-  $repo[0] as $repo
-  | $live + ($repo | with_entries(select(.key as $k | ($local + $additive | index($k)) == null)))
+new=$(jq -n --argjson live "$cur" --argjson repo "$repo" --argjson local "$LOCAL" --argjson additive "$ADDITIVE" '
+  $live + ($repo | with_entries(select(.key as $k | ($local + $additive | index($k)) == null)))
   | reduce $additive[] as $k (.;
       if ($repo | has($k)) then .[$k] = ($repo[$k] + ($live[$k] // {})) else . end)
 ') || exit 1
 
 # Same settings in another order or layout: keep the live bytes, so nothing shows as changed.
-if jq -en --argjson a "$cur" --argjson b "$new" '$a == $b' >/dev/null; then
+same='def norm: walk(if type == "array" then sort else . end); ($a | norm) == ($b | norm)'
+if jq -en --argjson a "$cur" --argjson b "$new" "$same" >/dev/null; then
   printf '%s' "$cur"
 else
   printf '%s\n' "$new"
 fi
+```
+
+`home/.chezmoiscripts/run_obsidian-plugins.sh.tmpl`
+
+```bash
+#!/usr/bin/env bash
+# Link each folder in obsisian/plugins into the Obsidian vaults named in obsisian/vaults (paths under the
+# home directory, one per line). A vault that doesn't exist on this host is skipped.
+shopt -s nullglob
+SRC={{ joinPath .chezmoi.workingTree "obsisian" | quote }}
+[ -f "$SRC/vaults" ] || exit 0
+
+while read -r vault; do
+  dst="$HOME/$vault/.obsidian/plugins"
+  [ -n "$vault" ] && [ -d "$dst" ] || continue
+  for plugin in "$SRC"/plugins/*/; do
+    link="$dst/$(basename "$plugin")"
+    if [ ! -e "$link" ] && [ ! -L "$link" ]; then ln -s "$plugin" "$link"; fi
+  done
+done <"$SRC/vaults"
+exit 0
 ```
 
 A machine that used dotfiles before December 2026 also needs the next file. It removes an old link to a Claude settings file.
@@ -422,6 +519,168 @@ f={{ joinPath .chezmoi.destDir ".claude/settings.local.json" | quote }}
 if [ -L "$f" ] && [[ $(readlink "$f") == */machine-cfg/* ]]; then rm "$f"; fi
 ```
 
+### Extra files for AWS and Copilot
+
+Copy these only if you use them. dotfiles installed them until December 2026. Until you add them, existing machines keep the files they have, but they stop following the repository.
+
+Before you add the Copilot files, create `copilot/excluded-skills`. To get the names that used to be excluded, run this in the dotfiles checkout and copy the names it prints:
+
+```bash
+git show b28b524:run_everytime_skills.sh.tmpl | grep '^COPILOT_EXCLUDED_SKILLS'
+```
+
+`home/dot_aws/symlink_config.tmpl`
+
+```
+{{ .chezmoi.workingTree }}/aws/config
+```
+
+`home/dot_copilot/symlink_copilot-instructions.md.tmpl`
+
+```
+{{ .chezmoi.workingTree }}/copilot/copilot-instructions.md
+```
+
+`home/dot_copilot/symlink_mcp-config.json.tmpl`
+
+```
+{{ .chezmoi.workingTree }}/copilot/mcp-config.json
+```
+
+`home/dot_copilot/symlink_permissions-config.json.tmpl`
+
+```
+{{ .chezmoi.workingTree }}/copilot/permissions-config.json
+```
+
+`home/dot_copilot/modify_settings.json.tmpl`
+
+```bash
+#!/usr/bin/env bash
+{{- $src := joinPath .chezmoi.workingTree .chezmoi.hostname "copilot/settings.json" }}
+{{- if not (stat $src) }}{{ $src = joinPath .chezmoi.workingTree "copilot/settings.json" }}{{ end }}
+# Builds ~/.copilot/settings.json. stdin = the live file, stdout = the new one. The repo file wins,
+# except for the keys below, which keep the live value. The two object ones are merged per entry.
+SRC={{ $src | quote }}
+RUNTIME_KEYS='["model","effortLevel","theme","timelineExpansion","enabledPlugins","extraKnownMarketplaces"]'
+
+cur="$(cat)"
+
+if ! command -v jq >/dev/null 2>&1; then
+    echo "warning: jq not found; settings.json not merged" >&2
+    if [ -n "$cur" ]; then printf '%s\n' "$cur"; else cat "$SRC"; fi
+    exit 0
+fi
+
+# Missing, empty, or invalid live file (first apply): seed from the repo.
+if ! printf '%s' "$cur" | jq -e 'type == "object"' >/dev/null 2>&1; then
+    cat "$SRC"
+    exit 0
+fi
+
+jq --argjson live "$cur" --argjson keys "$RUNTIME_KEYS" '
+    . as $repo
+    | reduce $keys[] as $k ($repo;
+        if ($live | has($k)) then
+            if (($repo[$k] | type) == "object" and ($live[$k] | type) == "object")
+            then .[$k] = ($repo[$k] + $live[$k])
+            else .[$k] = $live[$k]
+            end
+        else . end)
+' "$SRC"
+```
+
+`home/private_Library/Application Support/Code/User/symlink_mcp.json.tmpl`
+
+```
+{{ .chezmoi.workingTree }}/copilot/vscode-mcp.json
+```
+
+`home/.chezmoiscripts/run_after_copilot-links.sh.tmpl`
+
+```bash
+#!/usr/bin/env bash
+# Link ~/.copilot/skills to the same skills as ~/.claude/skills, and copilot/hooks/*.json into
+# ~/.copilot/hooks. dotfiles has already filled ~/.claude/skills when this runs.
+shopt -s nullglob
+REPO={{ .chezmoi.workingTree | quote }}
+[ -d "$REPO/copilot" ] || exit 0
+
+# Skills that use credentials must not reach Copilot, which cannot block them. Without the list, link none.
+EXCLUDED="$REPO/copilot/excluded-skills"
+if [ -f "$EXCLUDED" ]; then
+  mkdir -p ~/.copilot/skills
+  for link in ~/.copilot/skills/*; do
+    name=${link##*/}
+    if [ -L "$link" ] && { [ ! -L ~/.claude/skills/"$name" ] || grep -qxF -- "$name" "$EXCLUDED"; }; then rm "$link"; fi
+  done
+  for skill in ~/.claude/skills/*; do
+    name=${skill##*/}
+    [ -L "$skill" ] || continue
+    grep -qxF -- "$name" "$EXCLUDED" && continue
+    if [ -L ~/.copilot/skills/"$name" ] || [ ! -e ~/.copilot/skills/"$name" ]; then
+      ln -sfn "$(readlink "$skill")" ~/.copilot/skills/"$name"
+    fi
+  done
+else
+  echo "copilot: $EXCLUDED is missing, so no skills were linked" >&2
+fi
+
+mkdir -p -m 700 ~/.copilot/hooks
+for link in ~/.copilot/hooks/*; do
+  if [ -L "$link" ] && [ ! -e "$link" ]; then rm "$link"; fi
+done
+for hook in "$REPO"/copilot/hooks/*.json; do ln -sfn "$hook" ~/.copilot/hooks/; done
+exit 0
+```
+
+`home/.chezmoiscripts/run_vscode-copilot-settings.sh.tmpl`
+
+```bash
+#!/bin/bash
+set -e
+
+FRAGMENT="{{ .chezmoi.workingTree }}/copilot/vscode-agent-settings.json"
+[ -f "$FRAGMENT" ] || exit 0
+
+{{ if eq .chezmoi.os "darwin" -}}
+TARGET="{{ .chezmoi.homeDir }}/Library/Application Support/Code/User/settings.json"
+{{ else -}}
+TARGET="{{ .chezmoi.homeDir }}/.config/Code/User/settings.json"
+{{ end -}}
+
+# Skip if VS Code has never been run (no user settings dir yet), and don't create it ourselves.
+[ -d "$(dirname "$TARGET")" ] || exit 0
+
+command -v jq >/dev/null 2>&1 || { echo "vscode-copilot-settings: jq not found, skipping" >&2; exit 0; }
+
+[ -f "$TARGET" ] || echo '{}' > "$TARGET"
+
+# VS Code writes settings.json as JSONC: it can leave a trailing comma before the
+# final closing brace, which strict JSON (jq) rejects. Strip only that one trailing
+# comma, at that one anchored position, rather than a blanket comment/comma strip
+# that could mangle string values containing "//" (e.g. URL keys).
+CLEANED="$(mktemp "${TMPDIR:-/tmp}/vscode-settings.XXXXXX")"
+python3 -c "
+import re, sys
+with open(sys.argv[1]) as f:
+    content = f.read()
+content = re.sub(r',(\s*)\}\s*\Z', r'\1}', content, count=1)
+sys.stdout.write(content)
+" "$TARGET" > "$CLEANED"
+
+# VS Code reads MCP servers from its dedicated mcp.json. Remove legacy server
+# settings here, while preserving chat.mcp.discovery.enabled from the policy fragment.
+TMP="$(mktemp "${TMPDIR:-/tmp}/vscode-settings.XXXXXX")"
+if jq -s '(.[0] | del(.mcp, .["mcp.servers"])) * .[1]' "$CLEANED" "$FRAGMENT" > "$TMP" 2>/dev/null; then
+  mv "$TMP" "$TARGET"
+else
+  echo "vscode-copilot-settings: failed to merge into $TARGET (invalid JSON?), left unchanged" >&2
+  rm -f "$TMP"
+fi
+rm -f "$CLEANED"
+```
+
 ## Check an existing one
 
 1. Go to the checkout:
@@ -433,10 +692,10 @@ if [ -L "$f" ] && [[ $(readlink "$f") == */machine-cfg/* ]]; then rm "$f"; fi
 2. List which of the known files it has:
 
    ```bash
-   for f in .chezmoiroot chezmoi.toml .gitignore scripts/chezmoi-cfg home/.chezmoiignore home/symlink_dot_skhdrc.tmpl home/dot_config/rex/symlink_hosts.lua.tmpl home/dot_claude/modify_settings.json.tmpl bash_env bash_profile gitconfig ssh_config authorized_keys portlist skills claude/settings.json aws/config rex/hosts.lua copilot obsisian/plugins; do [ -e "$f" ] && echo "yes  $f" || echo "no   $f"; done
+   for f in .chezmoiroot chezmoi.toml .gitignore scripts/chezmoi-cfg home/.chezmoiignore home/symlink_dot_skhdrc.tmpl home/dot_config/rex/symlink_hosts.lua.tmpl home/dot_claude/modify_settings.json.tmpl home/.chezmoiscripts/run_obsidian-plugins.sh.tmpl gitconfig claude/settings.json bash_env bash_profile ssh_config authorized_keys portlist skills claude/settings.darwin.json claude/settings.linux.json aws/config rex/hosts.lua copilot obsisian/plugins; do [ -e "$f" ] && echo "yes  $f" || echo "no   $f"; done
    ```
 
-   If any of the first eight says `no`, copy it from [Files to copy](#files-to-copy). The rest are optional.
+   If any of the first nine says `no`, copy it from [Files to copy](#files-to-copy). Every machine-cfg should also have the next two, `gitconfig` and `claude/settings.json`. The rest are optional.
 
 3. List the per-machine and per-family files:
 

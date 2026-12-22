@@ -2,7 +2,7 @@
 name: screenshot-window
 description: "Capture and inspect a specific macOS app window. Use when asked to screenshot, show, capture, view, or analyze an app window, including requests like 'screenshot X', 'show me the X window', or 'what does the Z window look like'."
 compatibility: Requires macOS 26 or later on Apple Silicon and Screen Recording access.
-allowed-tools: Bash(make -C ~/.claude/skills/screenshot-window *), Bash(grep -F * ~/Developer/machine-cfg/claude/settings.json), Bash(realpath ~/.claude/skills/screenshot-window/bin/wincap), Bash(~/.claude/skills/screenshot-window/bin/wincap *), Read
+allowed-tools: Bash(make -C ~/.claude/skills/screenshot-window *), Bash(grep -F * ~/.claude/settings.json), Bash(realpath ~/.claude/skills/screenshot-window/bin/wincap), Bash(~/.claude/skills/screenshot-window/bin/wincap *), Read
 ---
 
 # Screenshot Window Skill
@@ -47,7 +47,7 @@ it should ever live, and it defaults to ad-hoc (`-`) if unset.
 For Claude Code, `wincap` must be listed in `sandbox.excludedCommands` in `settings.json`:
 
 ```bash
-grep -F '~/.claude/skills/screenshot-window/bin/wincap' ~/Developer/machine-cfg/claude/settings.json
+grep -F '~/.claude/skills/screenshot-window/bin/wincap' ~/.claude/settings.json
 ```
 
 It must match exactly `"~/.claude/skills/screenshot-window/bin/wincap *"` — a different literal
