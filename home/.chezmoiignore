@@ -1,7 +1,6 @@
 # ignore these files on linux
 {{- if eq .chezmoi.os "linux" }}
 Library/
-.skhdrc
 {{ end }}
 
 # ignore these files on mac
@@ -19,12 +18,9 @@ Library/
 {{- $cfg := joinPath .chezmoi.homeDir "Developer/machine-cfg" }}
 {{- $links := dict
   ".aws/config" "aws/config"
-  ".claude/settings.local.json" "claude/settings.local.json"
-  ".config/rex/hosts.lua" "rex/hosts.lua"
   ".copilot/copilot-instructions.md" "copilot/copilot-instructions.md"
   ".copilot/mcp-config.json" "copilot/mcp-config.json"
   ".copilot/permissions-config.json" "copilot/permissions-config.json"
-  ".skhdrc" (joinPath .chezmoi.hostname "skhdrc")
   "Library/Application Support/Code/User/mcp.json" "copilot/vscode-mcp.json"
 }}
 {{- range $target, $source := $links }}
@@ -37,7 +33,7 @@ Library/
 {{- end }}
 
 # settings merged from machine-cfg: skip when there is no source file to merge
-{{- range list "claude" "copilot" }}
+{{- range list "copilot" }}
 {{-   if not (or (stat (joinPath $cfg $.chezmoi.hostname . "settings.json")) (stat (joinPath $cfg . "settings.json"))) }}
 .{{ . }}/settings.json
 {{-   end }}

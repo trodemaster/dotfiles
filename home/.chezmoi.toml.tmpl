@@ -11,10 +11,26 @@
 {{-   $isDesktop = true -}}
 {{- end -}}
 
+# scripts run from here, not /tmp, which some Linux hosts mount noexec
+scriptTempDir = {{ joinPath .chezmoi.homeDir ".cache/chezmoi/tmp" | quote }}
+
 [data]
     python_vers_ports = "{{ $python_vers_ports }}"
     python_vers = "{{ $python_vers }}"
     isDesktop = {{ $isDesktop }}
 
-[scriptEnv]
-
+# scripts that run on every apply are not a pending change
+[status]
+    exclude = ["always"]
+[diff]
+    exclude = ["always"]
+{{ range list "apply" "update" }}
+[hooks.{{ . }}.pre]
+    command = "bash"
+    args = [{{ joinPath $.chezmoi.sourceDir ".hooks/pull-machine-cfg.sh" | quote }}]
+{{- end }}
+{{ range list "apply" "update" "diff" "status" }}
+[hooks.{{ . }}.post]
+    command = "bash"
+    args = [{{ joinPath $.chezmoi.sourceDir ".hooks/machine-cfg-source.sh" | quote }}]
+{{- end }}

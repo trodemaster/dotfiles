@@ -1,11 +1,12 @@
 #!/bin/bash
-# Fast-forward ~/Developer/machine-cfg to its upstream on every apply, before chezmoi renders
-# templates and links files, so the new content is what gets applied. Never fails the apply:
-# a missing checkout is skipped; a failed pull (dirty/conflicting tree, diverged branch, no
-# network, auth) only prints a warning.
-DIR="{{ .chezmoi.homeDir }}/Developer/machine-cfg"
+# chezmoi hook, run before apply and update: fast-forward ~/Developer/machine-cfg to its upstream before
+# chezmoi reads any template, so the new content is what gets applied. (A run_ script is too late for
+# .chezmoiignore.) Never fails the apply: a missing checkout is skipped; a failed pull
+# (dirty/conflicting tree, diverged branch, no network, auth) only prints a warning.
+DIR="$HOME/Developer/machine-cfg"
 
 [ -d "$DIR/.git" ] || exit 0
+[[ " ${CHEZMOI_ARGS:-} " =~ \ (--dry-run|-[a-zA-Z]*n[a-zA-Z]*)\  ]] && exit 0 # a dry run changes nothing
 
 warn() { echo "warning: machine-cfg not updated: $*" >&2; }
 
