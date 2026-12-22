@@ -10,10 +10,12 @@ Standard `go install` convention — no external dependencies.
 
 ```bash
 make build    # produces ./claude-statusline
-make install  # go install . -> $GOPATH/bin/claude-statusline (usually ~/go/bin)
+make install  # go install . -> $GOPATH/bin/claude-statusline (~/Developer/go/bin with these dotfiles)
 make clean    # remove local build artifact
 go test ./... # validate rendering and optional payload fields
 ```
+
+chezmoi does not build this. Run `make install` by hand on each new machine and after changing the source.
 
 ## Configuring Claude Code to use it
 

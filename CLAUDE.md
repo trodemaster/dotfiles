@@ -54,6 +54,16 @@ This applies to all repos that use `.envrc` for credential switching.
 - `dot_claude/modify_settings.json.tmpl` → `~/.claude/settings.json` — a real file (not a symlink) rebuilt on every apply from `machine-cfg/<hostname>/claude/settings.json` when that exists, else `machine-cfg/claude/settings.json`, keeping the live file's `model`, `theme`, `tui`, `enabledPlugins` and `extraKnownMarketplaces` (see Claude Settings Files)
 - `dot_claude/symlink_settings.local.json.tmpl` → `~/.claude/settings.local.json` symlink into `machine-cfg/claude/`
 
+## Status Line Tools
+
+`chezmoi apply` does **not** build the status line programs; that is deliberate. Claude settings in machine-cfg run `claude-statusline` from PATH, so on a new machine, or when the status line is blank, build it once (needs Go):
+
+```bash
+cd ~/Developer/dotfiles/tools/claude-statusline && make install
+```
+
+It installs to `$GOPATH/bin` (`~/Developer/go/bin`, already on PATH). Run it again after changing the source. `tools/copilot-statusline` works the same way for Copilot CLI.
+
 ## Claude Settings Files
 
 `~/.claude/settings.local.json` is a **symlink** into machine-cfg. `~/.claude/settings.json` is a **real file**, rebuilt by `modify_settings.json.tmpl` on every `chezmoi apply` so that Claude's runtime writes (`/model`, plugin installs) stay local instead of churning a tracked file. The repo files it is built from:
