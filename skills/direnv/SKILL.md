@@ -160,7 +160,7 @@ This is strictly better than the old advice of asking the user to run the push t
 ## The Chezmoi Chain
 
 ```
-dotfiles/dot_bash_env.tmpl          ← edit here
+dotfiles/home/dot_bash_env.tmpl     ← edit here
   └─ commit + push to GitHub
        └─ chezmoi update             ← pulls remote into ~/.local/share/chezmoi, then applies
             └─ renders → ~/.bash_env
@@ -178,7 +178,7 @@ machine-cfg/claude/settings.json
 
 `machine-cfg/bash_env` provides machine-specific baseline vars (e.g. a default `GH_CONFIG_DIR`). These are inlined into `~/.bash_env` at chezmoi render time as static defaults — `.envrc` files in repos override them for that directory via the `direnv exec` resolution. Since `machine-cfg` is fork-specific (see below), this baseline file's content is independent per fork too.
 
-**Debugging tip:** when chasing a `dot_bash_env.tmpl` bug, editing `~/.local/share/chezmoi/dot_bash_env.tmpl` directly + `chezmoi apply` is a fast iteration loop — no commit/push/update round-trip needed for local experiments. Sync the working version back to `~/Developer/dotfiles/dot_bash_env.tmpl` before committing for real.
+**Debugging tip:** when chasing a `dot_bash_env.tmpl` bug, editing `~/.local/share/chezmoi/home/dot_bash_env.tmpl` directly + `chezmoi apply` is a fast iteration loop — no commit/push/update round-trip needed for local experiments. Sync the working version back to `~/Developer/dotfiles/home/dot_bash_env.tmpl` before committing for real.
 
 ## `.envrc` Files
 

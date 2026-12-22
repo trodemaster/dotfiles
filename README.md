@@ -53,6 +53,10 @@ Skip this section if you have no `machine-cfg` repository, the private project t
    chezmoi update
    ```
 
+   If you see "config file template has changed", run `chezmoi update --init`. It also rebuilds chezmoi's own settings.
+
+   If you see "source state requires chezmoi version", your chezmoi is too old. Run `chezmoi upgrade`, then run the update again.
+
    If chezmoi says a file "has changed since chezmoi last wrote it", choose `diff` to see the difference before you choose `overwrite` or `skip`.
 
 ## Commands
