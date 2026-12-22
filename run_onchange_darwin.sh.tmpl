@@ -299,7 +299,7 @@ if ! [[ -f /usr/local/bin/powerline-go ]]; then
   fi
 fi
 
-# Without MacPorts bash the ports script can't run, so MacPorts itself is not working. Fail, so that
+# bash is a small port with few dependencies: if it is missing, MacPorts is not working. Fail, so that
 # chezmoi stops here and runs this script again on the next apply. Other ports that fail only warn.
 if ! [[ -x /opt/local/bin/bash ]]; then
   echo "Error: MacPorts did not install bash; fix the errors above and run chezmoi apply again" >&2
