@@ -113,11 +113,6 @@ export PATH="{{ includeTemplate "path-dirs" . }}:$PATH"
 # go vars
 export GOPATH={{ .chezmoi.homeDir }}/Developer/go
 
-# configure secretive ssh
-if [ -f ${HOME}/Library/Containers/com.maxgoedjen.Secretive.SecretAgent ]; then
-  export SSH_AUTH_SOCK=${HOME}/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh
-fi
-
 {{ end -}}
 
 {{- if eq .chezmoi.os "linux" -}}

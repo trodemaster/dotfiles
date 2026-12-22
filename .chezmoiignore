@@ -21,8 +21,8 @@ Library/
 # missing. Exception: if the link is already on disk and dangling, keep managing it for this apply. Its
 # template renders empty, which makes chezmoi remove it. Real files are never touched.
 # (.chezmoiremove can't do this: an ignored target is not removed, and a managed one is an error.)
-# ~/.ssh is left out of that check: sandboxed sessions can't read it, and the error would fail every
-# chezmoi command. Remove a dangling key link there by hand.
+# Don't list a ~/.ssh target here: sandboxed sessions can't read it, and the error would fail every
+# chezmoi command.
 {{- $cfg := joinPath .chezmoi.homeDir "Developer/machine-cfg" }}
 {{- $links := dict
   ".aws/config" "aws/config"
@@ -32,19 +32,12 @@ Library/
   ".copilot/mcp-config.json" "copilot/mcp-config.json"
   ".copilot/permissions-config.json" "copilot/permissions-config.json"
   ".skhdrc" (joinPath .chezmoi.hostname "skhdrc")
-  ".ssh/darkstar_ssh.pub" "darkstar/darkstar_ssh.pub"
-  ".ssh/far-star_ssh.pub" "far-star/far-star_ssh.pub"
-  ".ssh/umac_ssh.pub" "umac/umac_ssh.pub"
   "Library/Application Support/Code/User/mcp.json" "copilot/vscode-mcp.json"
 }}
 {{- range $target, $source := $links }}
 {{-   if not (stat (joinPath $cfg $source)) }}
-{{-     $dangling := false }}
-{{-     if not (hasPrefix ".ssh/" $target) }}
-{{-       $dest := joinPath $.chezmoi.destDir $target }}
-{{-       $dangling = and (lstat $dest) (not (stat $dest)) }}
-{{-     end }}
-{{-     if not $dangling }}
+{{-     $dest := joinPath $.chezmoi.destDir $target }}
+{{-     if not (and (lstat $dest) (not (stat $dest))) }}
 {{ $target }}
 {{-     end }}
 {{-   end }}

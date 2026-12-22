@@ -3,9 +3,8 @@ set -e
 
 MACHINE_CFG_DIR="{{ .chezmoi.homeDir }}/Developer/machine-cfg"
 MACHINE_SKILLS_SRC="$MACHINE_CFG_DIR/skills"
-DOTFILES_SKILLS_SRC="{{ .chezmoi.sourceDir }}/skills"
+DOTFILES_SKILLS_SRC="{{ .chezmoi.workingTree }}/skills"
 CLAUDE_SKILLS_DST="{{ .chezmoi.homeDir }}/.claude/skills"
-CODEX_SKILLS_DST="{{ .chezmoi.homeDir }}/.codex/skills"
 COPILOT_SKILLS_DST="{{ .chezmoi.homeDir }}/.copilot/skills"
 
 # Skip if ~/.claude is still a symlink — migration hasn't happened yet
@@ -52,12 +51,10 @@ sync_skills() {
   done
 }
 
-# Populate ~/.claude/skills and ~/.codex/skills from both sources.
+# Populate ~/.claude/skills from both sources.
 # machine-cfg is applied first; dotfiles skills can add to but not override it.
 sync_skills "$MACHINE_SKILLS_SRC" "$CLAUDE_SKILLS_DST"
 sync_skills "$DOTFILES_SKILLS_SRC" "$CLAUDE_SKILLS_DST"
-sync_skills "$MACHINE_SKILLS_SRC" "$CODEX_SKILLS_DST"
-sync_skills "$DOTFILES_SKILLS_SRC" "$CODEX_SKILLS_DST"
 
 # sync_hooks <src_dir> <dst_dir>
 # Symlinks *.json hook files from src into dst and removes stale symlinks from src.

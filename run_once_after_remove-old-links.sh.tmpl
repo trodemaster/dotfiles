@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Remove links that earlier versions of this repo made and nothing uses now: public keys in ~/.ssh, and
+# the skills in ~/.codex/skills. Only links into machine-cfg or this repo are removed.
+shopt -s nullglob
+for link in ~/.ssh/*.pub ~/.codex/skills/*; do
+	[ -L "$link" ] || continue
+	case $(readlink "$link") in
+	"{{ .chezmoi.homeDir }}/Developer/machine-cfg/"* | "{{ .chezmoi.workingTree }}/skills/"*) rm "$link" ;;
+	esac
+done
+rmdir ~/.codex/skills 2>/dev/null
+exit 0

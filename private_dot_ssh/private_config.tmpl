@@ -1,12 +1,4 @@
-{{- $devDir := "Developer" -}}
-# chezmoi managed file
-
-# If {{ .chezmoi.homeDir }}/{{ $devDir }}/machine-cfg/{{ .chezmoi.hostname }}/ssh_config exists, it is included here first (host-specific entries win under SSH first-match-wins)
-{{ if (stat (joinPath .chezmoi.homeDir $devDir "machine-cfg/" .chezmoi.hostname "/ssh_config")) }}
-{{ include (joinPath .chezmoi.homeDir $devDir "machine-cfg/" .chezmoi.hostname "/ssh_config") }}
-{{ end }}
-
-# If {{ .chezmoi.homeDir }}/{{ $devDir }}/machine-cfg/ssh_config exists, it will be included here
-{{ if (stat (joinPath .chezmoi.homeDir $devDir "machine-cfg/ssh_config")) }}
-{{ include (joinPath .chezmoi.homeDir $devDir "machine-cfg/ssh_config") }}
-{{ end }}
+# chezmoi managed file. ssh reads the files below directly, and skips any that don't exist.
+# The host's own file comes first, because ssh uses the first value it finds for a setting.
+Include ~/Developer/machine-cfg/{{ .chezmoi.hostname }}/ssh_config
+Include ~/Developer/machine-cfg/ssh_config
