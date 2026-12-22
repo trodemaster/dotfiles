@@ -15,3 +15,6 @@ script/test
 script/vaultrestartlocal
 script/vaultserver
 script/vl
+
+# config for the Python powerline, replaced by powerline-go
+.config/powerline/config.json
