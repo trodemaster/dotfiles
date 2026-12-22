@@ -29,6 +29,8 @@ A script named `run_everytime_before_x` is not a "before" script. chezmoi only r
 `machine-cfg` is a separate repo at `~/Developer/machine-cfg` with a different upstream per system type (work vs personal). Many dotfile templates pull in machine-cfg content at render time.
 When that checkout or a link's source file is absent, `home/.chezmoiignore` skips the symlink target (and lets chezmoi remove a link that is already dangling), and the skills script still syncs dotfiles-owned skills to Claude but skips Copilot's missing target.
 
+**`docs/machine-cfg.md` is the definition of the machine-cfg layout**, shared by the work and personal repos. When a change here adds, moves or drops something read from machine-cfg, or changes one of the files it tells people to copy, update it in the same commit. Keep private details out of it.
+
 **machine-cfg can also be its own chezmoi source.** If it has a `chezmoi.toml`, `home/.hooks/machine-cfg-source.sh` runs chezmoi a second time with it after every `apply`, `update`, `diff` and `status`. It then installs its own files (Claude settings, for example) and this repo needs to know nothing about them. A file must belong to one source only. When you name a file (`chezmoi diff ~/.bashrc`), only this repo is used; for a machine-cfg file use `chezmoi cfg diff <file>`. `home/.hooks/pull-machine-cfg.sh` pulls machine-cfg first.
 
 **Per-host and per-family config:** don't put hostnames in shared templates. A host's own config goes in `machine-cfg/<hostname>/`; test for the file with `stat`. Hosts named `<family>-<anything>` also get `machine-cfg/<family>/bash_profile` and `machine-cfg/<family>/scripts` when that directory exists (`home/.chezmoitemplates/family-dir`).

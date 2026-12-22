@@ -45,6 +45,8 @@ Skip this section if you have no `machine-cfg` repository, the private project t
    chezmoi apply
    ```
 
+To make a new `machine-cfg`, or to see what goes in one, read the [machine-cfg reference](docs/machine-cfg.md).
+
 ## Get the latest settings
 
 1. Run this command:
