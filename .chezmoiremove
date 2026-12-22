@@ -18,3 +18,15 @@ script/vl
 
 # config for the Python powerline, replaced by powerline-go
 .config/powerline/config.json
+
+# links into machine-cfg that are no longer managed; a real file or a link to anywhere else is kept
+{{- $cfg := joinPath .chezmoi.homeDir "Developer/machine-cfg/" }}
+{{- range list ".codex/config.toml" ".config/karabiner" }}
+{{-   $dest := joinPath $.chezmoi.destDir . }}
+{{-   $info := lstat $dest }}
+{{-   if and $info (eq $info.type "symlink") }}
+{{-     if hasPrefix $cfg (output "readlink" $dest | trim) }}
+{{ . }}
+{{-     end }}
+{{-   end }}
+{{- end }}
