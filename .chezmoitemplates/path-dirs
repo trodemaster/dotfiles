@@ -1,0 +1,26 @@
+{{- /* The one list of directories these dotfiles add to PATH, colon-joined. Used by dot_bash_env.tmpl and
+dot_bash_profile.tmpl. machine-cfg directories are listed only when they exist at apply time. */ -}}
+{{- $home := .chezmoi.homeDir -}}
+{{- $cfg := joinPath $home "Developer/machine-cfg" -}}
+{{- $dirs := list -}}
+{{- if eq .chezmoi.os "darwin" -}}
+{{-   $dirs = list
+        "/opt/local/bin"
+        "/opt/local/sbin"
+        (printf "/opt/local/Library/Frameworks/Python.framework/Versions/%s/bin" .python_vers)
+        "/usr/local/bin" "/usr/bin" "/bin" "/usr/local/sbin" "/usr/sbin" "/sbin"
+        "/usr/local/go/bin"
+        (joinPath $home "Developer/go/bin")
+        (joinPath $home "Library/Python" .python_vers "bin") -}}
+{{- else -}}
+{{-   $dirs = list
+        "/usr/local/go/bin"
+        (joinPath $home "Developer/go/bin")
+        (joinPath $home "go/bin") -}}
+{{- end -}}
+{{- $dirs = concat $dirs (list (joinPath $home ".local/bin") (joinPath $home "script")) -}}
+{{- $cfgDirs := list -}}
+{{- with includeTemplate "family-dir" . -}}{{- $cfgDirs = append $cfgDirs (joinPath $cfg . "scripts") -}}{{- end -}}
+{{- $cfgDirs = concat $cfgDirs (list (joinPath $cfg "scripts") (joinPath $cfg .chezmoi.hostname "scripts")) -}}
+{{- range $cfgDirs -}}{{- if stat . -}}{{- $dirs = append $dirs . -}}{{- end -}}{{- end -}}
+{{- $dirs | join ":" -}}

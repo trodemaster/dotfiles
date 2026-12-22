@@ -1,0 +1,12 @@
+# drop repeated and empty PATH entries, keeping the first of each
+__path_dedupe() {
+  local rest="$PATH:" out="" dir
+  while [[ -n $rest ]]; do
+    dir=${rest%%:*}
+    rest=${rest#*:}
+    [[ -z $dir || ":$out:" == *":$dir:"* ]] || out="${out:+$out:}$dir"
+  done
+  PATH=$out
+}
+__path_dedupe
+unset -f __path_dedupe
