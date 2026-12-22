@@ -286,19 +286,6 @@ if [ ! -d "/usr/local/bin" ]; then
   sudo mkdir -p /usr/local/bin
 fi
 
-# check for powerline-go
-if ! [[ -f /usr/local/bin/powerline-go ]]; then
-  echo "Installing powerline-go..."
-  POWERLINE_GO_URL=$(github_api 'https://api.github.com/repos/justjanne/powerline-go/releases/latest' | jq -r ".assets[] | select(.name==\"powerline-go-darwin-$ARCH\").browser_download_url" 2>/dev/null)
-  if [ -z "$POWERLINE_GO_URL" ]; then
-    echo "Warning: could not determine powerline-go download URL (GitHub API rate limit?), skipping"
-  else
-    curl -L -o "${TMPDIR}powerline-go" "$POWERLINE_GO_URL"
-    chmod +x "${TMPDIR}powerline-go"
-    sudo mv "${TMPDIR}powerline-go" /usr/local/bin/
-  fi
-fi
-
 # bash is a small port with few dependencies: if it is missing, MacPorts is not working. Fail, so that
 # chezmoi stops here and runs this script again on the next apply. Other ports that fail only warn.
 if ! [[ -x /opt/local/bin/bash ]]; then

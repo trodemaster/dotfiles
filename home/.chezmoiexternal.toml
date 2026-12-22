@@ -1,0 +1,10 @@
+# Files chezmoi downloads instead of keeping in this repo.
+{{- if or (eq .chezmoi.arch "arm64") (eq .chezmoi.arch "amd64") }}
+
+# Shell prompt. The version is pinned: looking up "latest" needs the network on every chezmoi command,
+# so apply, diff and status would all fail offline. To upgrade, change the version.
+[".local/bin/powerline-go"]
+    type = "file"
+    executable = true
+    url = "https://github.com/justjanne/powerline-go/releases/download/v1.26/powerline-go-{{ .chezmoi.os }}-{{ .chezmoi.arch }}"
+{{- end }}
