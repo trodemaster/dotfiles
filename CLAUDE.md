@@ -14,7 +14,13 @@ Chezmoi-managed dotfiles repo. `chezmoi apply` renders templates and runs script
 | `run_once_` | Shell script run exactly once (tracked in chezmoi state) |
 
 `machine-cfg` is a separate repo at `~/Developer/machine-cfg` with a different upstream per system type (work vs personal). Many dotfile templates pull in machine-cfg content at render time.
-When that checkout is absent, `.chezmoiignore` skips its symlink targets, and the skills script still syncs dotfiles-owned skills to Claude and Codex but skips Copilot's missing target.
+When that checkout or a link's source file is absent, `.chezmoiignore` skips the symlink target (and lets chezmoi remove a link that is already dangling), and the skills script still syncs dotfiles-owned skills to Claude and Codex but skips Copilot's missing target.
+
+**Per-host and per-family config:** don't put hostnames in shared templates. A host's own config goes in `machine-cfg/<hostname>/`; test for the file with `stat`. Hosts named `<family>-<anything>` also get `machine-cfg/<family>/bash_profile` and `machine-cfg/<family>/scripts` when that directory exists (`.chezmoitemplates/family-dir`).
+
+**PATH:** every directory comes from one list, `.chezmoitemplates/path-dirs`, used by both `dot_bash_env.tmpl` and `dot_bash_profile.tmpl`. machine-cfg directories are included only if they exist at apply time, so run `chezmoi apply` after creating a new `scripts/` directory.
+
+**Retiring a file:** chezmoi does not delete a file it stops managing. When you delete one from this repo, add its target path to `.chezmoiremove`.
 
 ## Skill System
 
