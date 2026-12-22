@@ -19,6 +19,10 @@ script/vl
 # config for the Python powerline, replaced by powerline-go
 .config/powerline/config.json
 
+# copies of fzf's shell scripts; fzf now prints its own
+.fzf_completion.bash
+.fzf_key-bindings.bash
+
 # files for working on this repo, which were copied to ~ before the home/ folder existed
 CLAUDE.md
 tools/claude-statusline

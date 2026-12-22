@@ -5,7 +5,6 @@ MACHINE_CFG_DIR="{{ .chezmoi.homeDir }}/Developer/machine-cfg"
 MACHINE_SKILLS_SRC="$MACHINE_CFG_DIR/skills"
 DOTFILES_SKILLS_SRC="{{ .chezmoi.workingTree }}/skills"
 CLAUDE_SKILLS_DST="{{ .chezmoi.homeDir }}/.claude/skills"
-COPILOT_SKILLS_DST="{{ .chezmoi.homeDir }}/.copilot/skills"
 
 # Skip if ~/.claude is still a symlink — migration hasn't happened yet
 if [ -L "{{ .chezmoi.homeDir }}/.claude" ]; then
@@ -13,11 +12,11 @@ if [ -L "{{ .chezmoi.homeDir }}/.claude" ]; then
   exit 0
 fi
 
-# sync_skills <src_dir> <dst_dir> [excluded_names]
+# sync_skills <src_dir> <dst_dir>
 # Creates symlinks in dst for each skill dir in src; removes stale symlinks
 # that originated from this src (won't touch links pointing elsewhere).
 sync_skills() {
-  local src="$1" dst="$2" excluded_names="${3:-}"
+  local src="$1" dst="$2"
   [ -d "$src" ] || return 0
   mkdir -p "$dst"
   for skill_dir in "$src"/*/; do
@@ -25,12 +24,6 @@ sync_skills() {
     local skill_name link_path
     skill_name=$(basename "$skill_dir")
     link_path="$dst/$skill_name"
-    if [[ " $excluded_names " == *" $skill_name "* ]]; then
-      if [ -L "$link_path" ] && [[ "$(readlink "$link_path")" == "$src/"* ]]; then
-        rm "$link_path"
-      fi
-      continue
-    fi
     if [ -L "$link_path" ] && [ "$(readlink "$link_path")" != "$skill_dir" ]; then
       rm "$link_path"
     fi
@@ -55,45 +48,6 @@ sync_skills() {
 # machine-cfg is applied first; dotfiles skills can add to but not override it.
 sync_skills "$MACHINE_SKILLS_SRC" "$CLAUDE_SKILLS_DST"
 sync_skills "$DOTFILES_SKILLS_SRC" "$CLAUDE_SKILLS_DST"
-
-# sync_hooks <src_dir> <dst_dir>
-# Symlinks *.json hook files from src into dst and removes stale symlinks from src.
-sync_hooks() {
-  local src="$1" dst="$2"
-  [ -d "$src" ] || return 0
-  mkdir -p -m 700 "$dst"
-  for hook_file in "$src"/*.json; do
-    [ -f "$hook_file" ] || continue
-    local hook_name link_path
-    hook_name=$(basename "$hook_file")
-    link_path="$dst/$hook_name"
-    if [ -L "$link_path" ] && [ "$(readlink "$link_path")" != "$hook_file" ]; then
-      rm "$link_path"
-    fi
-    if [ ! -e "$link_path" ] && [ ! -L "$link_path" ]; then
-      ln -s "$hook_file" "$link_path"
-    fi
-  done
-  for link in "$dst"/*; do
-    [ -L "$link" ] || continue
-    local target
-    target=$(readlink "$link")
-    if [[ "$target" == "$src/"* ]] && [ ! -f "$target" ]; then
-      rm "$link"
-    fi
-  done
-}
-
-# Copilot cannot enforce hard user-level denials around direct credential helpers.
-# Credentialed skills must use an approved MCP or opaque helper boundary.
-COPILOT_EXCLUDED_SKILLS="close-security-ticket disabled meeting-prep wiz"
-if [ -L "{{ .chezmoi.homeDir }}/.copilot" ]; then
-  echo "skills: ~/.copilot is still a symlink; migrate it to a real directory before syncing" >&2
-elif [ -d "$MACHINE_CFG_DIR/copilot" ]; then
-  sync_skills "$MACHINE_SKILLS_SRC" "$COPILOT_SKILLS_DST" "$COPILOT_EXCLUDED_SKILLS"
-  sync_skills "$DOTFILES_SKILLS_SRC" "$COPILOT_SKILLS_DST" "$COPILOT_EXCLUDED_SKILLS"
-  sync_hooks "$MACHINE_CFG_DIR/copilot/hooks" "{{ .chezmoi.homeDir }}/.copilot/hooks"
-fi
 
 # Obsidian plugins — link machine-cfg/obsisian/plugins/* into any vault that exists
 OBSIDIAN_PLUGINS_SRC="$MACHINE_CFG_DIR/obsisian/plugins"
