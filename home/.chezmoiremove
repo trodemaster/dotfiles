@@ -19,6 +19,11 @@ script/vl
 # config for the Python powerline, replaced by powerline-go
 .config/powerline/config.json
 
+# files for working on this repo, which were copied to ~ before the home/ folder existed
+CLAUDE.md
+tools/claude-statusline
+tools/copilot-statusline
+
 # links into machine-cfg that are no longer managed; a real file or a link to anywhere else is kept
 {{- $cfg := joinPath .chezmoi.homeDir "Developer/machine-cfg/" }}
 {{- range list ".codex/config.toml" ".config/karabiner" }}

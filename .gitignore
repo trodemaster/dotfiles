@@ -26,7 +26,7 @@ tools/claude-statusline/claude-statusline
 tools/copilot-statusline/copilot-statusline
 .DS_Store
 bin/
-!dot_local/bin/
+!home/dot_local/bin/
 .env
 .envrc
 .config
