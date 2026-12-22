@@ -1,1 +1,3 @@
-{{ .chezmoi.homeDir }}/Developer/machine-cfg/copilot/copilot-instructions.md
+{{- $src := joinPath .chezmoi.homeDir "Developer/machine-cfg/copilot/copilot-instructions.md" -}}
+{{- /* empty when the source is missing: chezmoi then removes the link (see .chezmoiignore) */ -}}
+{{- if stat $src }}{{ $src }}{{ end }}

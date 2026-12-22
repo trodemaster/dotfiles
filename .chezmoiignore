@@ -18,55 +18,52 @@ Library/
 
 {{ end }}
 
-# machine-cfg-backed symlinks must not point at a missing checkout
-{{- if not (stat (joinPath .chezmoi.homeDir "Developer/machine-cfg")) }}
-.claude/settings.json
-.claude/settings.local.json
-.codex/config.toml
-.config/karabiner
-.skhdrc
-.ssh/darkstar_ssh.pub
-.ssh/far-star_ssh.pub
-.ssh/umac_ssh.pub
-Library/Application Support/Code/User/mcp.json
+# Links into machine-cfg. Checkouts differ (work, personal, or none), so skip a link whose source is
+# missing. Exception: if the link is already on disk and dangling, keep managing it for this apply. Its
+# template renders empty, which makes chezmoi remove it. Real files are never touched.
+# (.chezmoiremove can't do this: an ignored target is not removed, and a managed one is an error.)
+# ~/.ssh is left out of that check: sandboxed sessions can't read it, and the error would fail every
+# chezmoi command. Remove a dangling key link there by hand.
+{{- $cfg := joinPath .chezmoi.homeDir "Developer/machine-cfg" }}
+{{- $links := dict
+  ".aws/config" "aws/config"
+  ".claude/settings.local.json" "claude/settings.local.json"
+  ".codex/config.toml" "codex/config.toml"
+  ".config/karabiner" "karabiner"
+  ".config/rex/hosts.lua" "rex/hosts.lua"
+  ".copilot/copilot-instructions.md" "copilot/copilot-instructions.md"
+  ".copilot/mcp-config.json" "copilot/mcp-config.json"
+  ".copilot/permissions-config.json" "copilot/permissions-config.json"
+  ".skhdrc" (joinPath .chezmoi.hostname "skhdrc")
+  ".ssh/darkstar_ssh.pub" "darkstar/darkstar_ssh.pub"
+  ".ssh/far-star_ssh.pub" "far-star/far-star_ssh.pub"
+  ".ssh/umac_ssh.pub" "umac/umac_ssh.pub"
+  "Library/Application Support/Code/User/mcp.json" "copilot/vscode-mcp.json"
+}}
+{{- range $target, $source := $links }}
+{{-   if not (stat (joinPath $cfg $source)) }}
+{{-     $dangling := false }}
+{{-     if not (hasPrefix ".ssh/" $target) }}
+{{-       $dest := joinPath $.chezmoi.destDir $target }}
+{{-       $dangling = and (lstat $dest) (not (stat $dest)) }}
+{{-     end }}
+{{-     if not $dangling }}
+{{ $target }}
+{{-     end }}
+{{-   end }}
+{{- end }}
+
+# settings merged from machine-cfg: skip when there is no source file to merge
+{{- range list "claude" "copilot" }}
+{{-   if not (or (stat (joinPath $cfg $.chezmoi.hostname . "settings.json")) (stat (joinPath $cfg . "settings.json"))) }}
+.{{ . }}/settings.json
+{{-   end }}
 {{- end }}
 
 # ssh keys merged into ~/.ssh/authorized_keys; skip if this checkout has neither the shared nor a host authorized_keys
 {{- $hasAK := or (stat (joinPath .chezmoi.homeDir "Developer/machine-cfg/authorized_keys")) (stat (joinPath .chezmoi.homeDir "Developer/machine-cfg" .chezmoi.hostname "authorized_keys")) }}
 {{- if not $hasAK }}
 .ssh/authorized_keys
-{{- end }}
-
-# machine-cfg files that only some upstreams have (personal has neither): don't leave a dangling link
-{{- if not (stat (joinPath .chezmoi.homeDir "Developer/machine-cfg/codex/config.toml")) }}
-.codex/config.toml
-{{- end }}
-{{- if not (stat (joinPath .chezmoi.homeDir "Developer/machine-cfg/claude/settings.local.json")) }}
-.claude/settings.local.json
-{{- end }}
-
-{{- if not (stat (joinPath .chezmoi.homeDir "Developer/machine-cfg/copilot/copilot-instructions.md")) }}
-.copilot/copilot-instructions.md
-{{- end }}
-{{- if not (stat (joinPath .chezmoi.homeDir "Developer/machine-cfg/copilot/mcp-config.json")) }}
-.copilot/mcp-config.json
-{{- end }}
-{{- if not (stat (joinPath .chezmoi.homeDir "Developer/machine-cfg/copilot/permissions-config.json")) }}
-.copilot/permissions-config.json
-{{- end }}
-{{- $hasCopilotSettings := or (stat (joinPath .chezmoi.homeDir "Developer/machine-cfg" .chezmoi.hostname "copilot/settings.json")) (stat (joinPath .chezmoi.homeDir "Developer/machine-cfg/copilot/settings.json")) }}
-{{- if not $hasCopilotSettings }}
-.copilot/settings.json
-{{- end }}
-
-# skip if machine-cfg/aws hasn't been populated on this checkout yet
-{{- if not (stat (printf "%s/Developer/machine-cfg/aws/config" .chezmoi.homeDir)) }}
-.aws/config
-{{- end }}
-
-# Rex hosts list lives in machine-cfg; skip the link if this checkout has none
-{{- if not (stat (joinPath .chezmoi.homeDir "Developer/machine-cfg/rex/hosts.lua")) }}
-.config/rex/hosts.lua
 {{- end }}
 
 # rex CLI is a link into Rex.app; skip where the app isn't installed (and on Linux, where it ships as a package)
