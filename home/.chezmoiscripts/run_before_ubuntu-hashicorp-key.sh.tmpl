@@ -3,7 +3,7 @@
 # Keep the HashiCorp apt keyring current. HashiCorp rotates its signing key: the 2023 key was
 # replaced by FC9CA96ACA026560 in 2026-09. A keyring that is only fetched when missing goes stale,
 # and then `apt update` fails with NO_PUBKEY. This runs on every apply, before
-# run_onchange_ubuntu.sh (which does `apt update`). It downloads as the user and only uses sudo
+# run_onchange_ubuntu-10-apt.sh (which does `apt update`). It downloads as the user and only uses sudo
 # when the key actually changed, so normal applies never prompt.
 set -uo pipefail
 

@@ -1,0 +1,38 @@
+{{ if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "ubuntu") -}}
+#!/usr/bin/env bash
+# Desktop applications.
+
+# a desktop is any X or Wayland session, whatever the desktop environment
+compgen -G "/usr/share/xsessions/*.desktop" >/dev/null || compgen -G "/usr/share/wayland-sessions/*.desktop" >/dev/null || exit 0
+
+TMP=$(mktemp -d "${TMPDIR:-/var/tmp}/setup.XXXXXX") || exit 1
+trap 'rm -rf "$TMP"' EXIT
+ARCH=$(dpkg --print-architecture)
+
+if ! command -v ghostty &>/dev/null; then
+  echo "Installing ghostty..."
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/mkasberg/ghostty-ubuntu/HEAD/install.sh)"
+fi
+
+# google doesn't publish an arm64 desktop .deb
+if ! dpkg -s google-chrome-stable &>/dev/null; then
+  if [[ "$ARCH" == "amd64" ]]; then
+    echo "Installing google chrome..."
+    wget -q -O "$TMP/chrome.deb" "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb"
+    sudo apt-get install -y "$TMP/chrome.deb"
+  else
+    echo "Warning: google chrome has no official $ARCH .deb, skipping"
+  fi
+fi
+
+if ! dpkg -s code &>/dev/null; then
+  echo "Installing visual studio code..."
+  VSCODE_OS=$([[ "$ARCH" == "arm64" ]] && echo "linux-deb-arm64" || echo "linux-deb-x64")
+  wget -q -O "$TMP/vscode.deb" "https://code.visualstudio.com/sha/download?build=stable&os=${VSCODE_OS}"
+  # code's postinst prompts (whiptail) to add the MS apt repo; noninteractive
+  # frontend takes the default (yes) without blocking on a tty
+  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y "$TMP/vscode.deb"
+fi
+
+exit 0
+{{ end -}}

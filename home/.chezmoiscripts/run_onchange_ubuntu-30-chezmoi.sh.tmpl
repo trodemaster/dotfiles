@@ -1,0 +1,21 @@
+{{ if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "ubuntu") -}}
+#!/usr/bin/env bash
+# Install chezmoi, or upgrade it when it is older than WANT.
+# Upgrading before then matters: a chezmoi older than .chezmoiversion refuses to run at all, this script
+# included. So raise WANT here first, and .chezmoiversion once hosts have it.
+WANT=2.75.0
+
+have=$(dpkg-query -W -f '${Version}' chezmoi 2>/dev/null)
+if [[ -n $have ]] && dpkg --compare-versions "$have" ge "$WANT"; then exit 0; fi
+
+TMP=$(mktemp -d "${TMPDIR:-/var/tmp}/setup.XXXXXX") || exit 1
+trap 'rm -rf "$TMP"' EXIT
+echo "Installing chezmoi $WANT (have: ${have:-none})..."
+if wget -q -O "$TMP/chezmoi.deb" "https://github.com/twpayne/chezmoi/releases/download/v${WANT}/chezmoi_${WANT}_linux_$(dpkg --print-architecture).deb"; then
+  sudo dpkg -i "$TMP/chezmoi.deb"
+else
+  echo "Warning: could not download chezmoi $WANT, keeping ${have:-none}"
+fi
+
+exit 0
+{{ end -}}

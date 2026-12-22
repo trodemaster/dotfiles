@@ -1,0 +1,40 @@
+{{ if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "ubuntu") -}}
+#!/usr/bin/env bash
+# Font and command-line tools that Ubuntu does not package, or packages too old.
+
+TMP=$(mktemp -d "${TMPDIR:-/var/tmp}/setup.XXXXXX") || exit 1
+trap 'rm -rf "$TMP"' EXIT
+cd "$TMP" || exit 1
+ARCH=$(dpkg --print-architecture)
+
+if ! [[ -f ~/.fonts/SauceCodeProNerdFontMono-Regular.ttf ]]; then
+  echo "Installing Sauce Code Pro font..."
+  mkdir -p ~/.fonts
+  wget -q https://github.com/ryanoasis/nerd-fonts/releases/download/v3.2.1/SourceCodePro.zip
+  unzip -o -d ~/.fonts SourceCodePro.zip SauceCodeProNerdFontMono-Regular.ttf
+fi
+
+# fzf from its GitHub release: Ubuntu's own can be too old for `fzf --bash`, which ~/.bash_profile uses
+if ! /usr/local/bin/fzf --bash &>/dev/null; then
+  echo "Installing fzf..."
+  if [[ -x /usr/bin/fzf ]]; then sudo apt-get remove -y fzf; fi
+  FZF_VERSION=$(curl -s https://api.github.com/repos/junegunn/fzf/releases/latest | jq -r '.tag_name // empty')
+  if [[ -n $FZF_VERSION ]] && wget -q -O fzf.tar.gz "https://github.com/junegunn/fzf/releases/download/${FZF_VERSION}/fzf-${FZF_VERSION#v}-linux_${ARCH}.tar.gz"; then
+    tar xzf fzf.tar.gz && sudo install -m 755 fzf /usr/local/bin/fzf
+  else
+    echo "Warning: could not download fzf (GitHub API rate limit?), skipping"
+  fi
+fi
+
+if ! [[ -f /usr/bin/fastfetch ]]; then
+  echo "Installing fastfetch..."
+  FASTFETCH_ARCH=${ARCH/arm64/aarch64}
+  if wget -q -O fastfetch.deb "https://github.com/fastfetch-cli/fastfetch/releases/latest/download/fastfetch-linux-${FASTFETCH_ARCH}.deb"; then
+    sudo dpkg -i fastfetch.deb
+  else
+    echo "Warning: could not download fastfetch, skipping"
+  fi
+fi
+
+exit 0
+{{ end -}}

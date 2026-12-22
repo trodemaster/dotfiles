@@ -1,0 +1,15 @@
+{{ if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "ubuntu") -}}
+#!/usr/bin/env bash
+# Extra apt packages, only in GitHub Codespaces.
+[[ "${CODESPACES}" == "true" ]] || exit 0
+
+sudo apt update >/dev/null
+for APT_PACKAGE in jq hugo python3-venv python3-pip; do
+  if ! dpkg -s "$APT_PACKAGE" &>/dev/null; then
+    echo "Installing apt package $APT_PACKAGE..."
+    sudo apt-get install -y "$APT_PACKAGE"
+  fi
+done
+
+exit 0
+{{ end -}}

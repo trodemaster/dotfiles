@@ -1,0 +1,24 @@
+{{ if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "ubuntu") -}}
+#!/usr/bin/env bash
+# Screen lock and numlock.
+
+# a desktop is any X or Wayland session, whatever the desktop environment
+compgen -G "/usr/share/xsessions/*.desktop" >/dev/null || compgen -G "/usr/share/wayland-sessions/*.desktop" >/dev/null || exit 0
+
+# idle-delay drives Budgie's swayidle: display off + lock after 2h when logged
+# in. The 10 min blank-while-locked timeout is dot_config/autostart/
+# locked-display-off.desktop. Requires an active session dbus, so warn (not fatal) if run
+# before first graphical login
+if ! gsettings set org.gnome.desktop.session idle-delay 7200 2>/dev/null; then
+  echo "Warning: could not set idle-delay (no active desktop session?), skipping"
+fi
+
+# always start sessions with numlock on, and don't let it drift based on
+# whatever state it was left in at last logout
+if ! gsettings set org.gnome.desktop.peripherals.keyboard numlock-state true 2>/dev/null; then
+  echo "Warning: could not set numlock-state (no active desktop session?), skipping"
+fi
+gsettings set org.gnome.desktop.peripherals.keyboard remember-numlock-state false 2>/dev/null
+
+exit 0
+{{ end -}}

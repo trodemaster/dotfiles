@@ -1,0 +1,109 @@
+{{ if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "ubuntu") (stat (joinPath .chezmoi.homeDir "Developer/machine-cfg" .chezmoi.hostname "scripts/ghostty-activate")) -}}
+#!/usr/bin/env bash
+# Mac-style keyboard, only for a host whose machine-cfg directory has scripts/ghostty-activate.
+
+# a desktop is any X or Wayland session, whatever the desktop environment
+compgen -G "/usr/share/xsessions/*.desktop" >/dev/null || compgen -G "/usr/share/wayland-sessions/*.desktop" >/dev/null || exit 0
+
+# Mac keyboard on Mac hardware: map Command (reported as Super/Win) to Ctrl
+# via the XKB altwin:ctrl_win option, so Cmd+C/Cmd+V etc. work as copy/paste.
+# The physical Ctrl key keeps working too (this adds Command as an additional
+# Ctrl, it doesn't replace it).
+CURRENT_XKB_OPTIONS=$(gsettings get org.gnome.desktop.input-sources xkb-options 2>/dev/null)
+if [[ -z "$CURRENT_XKB_OPTIONS" ]]; then
+  echo "Warning: could not read xkb-options (no active desktop session?), skipping Command-key remap"
+elif [[ "$CURRENT_XKB_OPTIONS" != *"altwin:ctrl_win"* ]]; then
+  if [[ "$CURRENT_XKB_OPTIONS" == "@as []" || "$CURRENT_XKB_OPTIONS" == "[]" ]]; then
+    NEW_XKB_OPTIONS="['altwin:ctrl_win']"
+  else
+    NEW_XKB_OPTIONS="${CURRENT_XKB_OPTIONS%]}, 'altwin:ctrl_win']"
+  fi
+  gsettings set org.gnome.desktop.input-sources xkb-options "$NEW_XKB_OPTIONS"
+fi
+
+# F-key app launch shortcuts, mirroring the skhd F-key scheme on the Macs
+# (skhdrc in machine-cfg), adapted to whatever's actually installed here.
+# Declarative: re-running this always sets custom0-6 to this exact list, so
+# it's the source of truth (like skhdrc is on the Macs) rather than a one-time
+# seed.
+#
+# Ubuntu Budgie's Wayland session runs on labwc, not Mutter, and has no
+# gsd-media-keys process at all - global shortcuts are bridged from
+# gsettings into labwc's rc.xml by labwc_bridge.py
+# (/usr/libexec/budgie-desktop/labwc_bridge.py), which is a live service
+# (watches for gsettings changes and re-runs `labwc -r`). Critically, it
+# reads the *Budgie-forked* schema org.buddiesofbudgie.settings-daemon.plugins.media-keys,
+# not the standard org.gnome.settings-daemon.plugins.media-keys - the two
+# have the same key names but different dconf paths, so setting the GNOME
+# one (as an earlier version of this script did) is silently ignored.
+#
+# Alt+F2 here overrides Budgie's built-in "Run Dialog" quick-launcher
+# (also bound to Alt+F2) - a deliberate choice to mirror the Mac layout
+# exactly, confirmed with the user.
+# wlrctl (wlr-foreign-toplevel-management) is used by the host's
+# scripts/ghostty-activate below to focus an existing Ghostty window instead of
+# always opening a new one - Ghostty's own --gtk-single-instance doesn't
+# do this, it always opens a new window on activation.
+if ! dpkg -s wlrctl &>/dev/null; then
+  sudo apt-get install -y wlrctl
+fi
+
+# clean up inert entries from the wrong (GNOME) schema, if present from
+# before this was fixed
+gsettings reset org.gnome.settings-daemon.plugins.media-keys custom-keybindings 2>/dev/null
+for i in 0 1 2 3 4 5 6; do
+  OLD_MK_PATH="/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom${i}/"
+  gsettings reset "org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:${OLD_MK_PATH}" name 2>/dev/null
+  gsettings reset "org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:${OLD_MK_PATH}" command 2>/dev/null
+  gsettings reset "org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:${OLD_MK_PATH}" binding 2>/dev/null
+done
+
+MK_BASE="/org/buddiesofbudgie/settings-daemon/plugins/media-keys/custom-keybindings"
+MK_SCHEMA_ITEM="org.buddiesofbudgie.settings-daemon.plugins.media-keys.custom-keybinding"
+MK_NAMES=(
+  "Ghostty"
+  "Xfce Terminal"
+  "VS Code"
+  "Obsidian"
+  "Google Chrome"
+  "Thunderbird"
+  "1Password"
+)
+MK_COMMANDS=(
+  "{{ .chezmoi.homeDir }}/Developer/machine-cfg/{{ .chezmoi.hostname }}/scripts/ghostty-activate"
+  "xfce4-terminal"
+  "code"
+  "obsidian"
+  "google-chrome-stable"
+  "thunderbird"
+  "1password"
+)
+MK_BINDINGS=(
+  "F1"
+  "<Alt>F1"
+  "F2"
+  "<Alt>F2"
+  "F3"
+  "F4"
+  "F6"
+)
+
+MK_PATHS="["
+for i in "${!MK_NAMES[@]}"; do
+  if [ "${MK_NAMES[$i]}" = "Ghostty" ] && [ ! -x "${MK_COMMANDS[$i]}" ]; then
+    continue
+  fi
+  MK_PATH="${MK_BASE}/custom${i}/"
+  MK_PATHS+="'${MK_PATH}', "
+  gsettings set "${MK_SCHEMA_ITEM}:${MK_PATH}" name "${MK_NAMES[$i]}" 2>/dev/null
+  gsettings set "${MK_SCHEMA_ITEM}:${MK_PATH}" command "${MK_COMMANDS[$i]}" 2>/dev/null
+  gsettings set "${MK_SCHEMA_ITEM}:${MK_PATH}" binding "${MK_BINDINGS[$i]}" 2>/dev/null
+done
+MK_PATHS="${MK_PATHS%, }]"
+
+if ! gsettings set org.buddiesofbudgie.settings-daemon.plugins.media-keys custom-keybindings "$MK_PATHS" 2>/dev/null; then
+  echo "Warning: could not set F-key app shortcuts (no active desktop session?), skipping"
+fi
+
+exit 0
+{{ end -}}
