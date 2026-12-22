@@ -2,9 +2,6 @@
 	default = current
 [pull]
 	rebase = false
-[user]
-	name = Blake Garner
-	email = blake@netjibbing.com
 [alias]
 	change-commits = "!f() { VAR=$1; OLD=$2; NEW=$3; shift 3; git filter-branch --env-filter \"if [[ \\\"$`echo $VAR`\\\" = '$OLD' ]]; then export $VAR='$NEW'; fi\" $@; }; f"
 [credential "https://github.com"]
@@ -20,6 +17,6 @@
 	required = true
 [commit]
 	gpgsign = false
-# per-system settings, such as a work email; last, so they win. Ignored when the file is missing.
+# your name and email, and other per-system settings; last, so they win. Ignored when the file is missing.
 [include]
 	path = ~/Developer/machine-cfg/gitconfig
