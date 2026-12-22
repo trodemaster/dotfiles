@@ -226,7 +226,9 @@ if [[ "$HAS_DESKTOP_SESSION" == true ]]; then
   gsettings set org.gnome.desktop.peripherals.keyboard remember-numlock-state false 2>/dev/null
 fi
 
-{{ if eq .chezmoi.hostname "darkstar" }}
+{{ if stat (joinPath .chezmoi.homeDir "Developer/machine-cfg" .chezmoi.hostname "scripts/ghostty-activate") }}
+# Only for a desktop host whose machine-cfg directory has scripts/ghostty-activate.
+#
 # Mac keyboard on Mac hardware: map Command (reported as Super/Win) to Ctrl
 # via the XKB altwin:ctrl_win option, so Cmd+C/Cmd+V etc. work as copy/paste.
 # The physical Ctrl key keeps working too (this adds Command as an additional
@@ -245,10 +247,10 @@ if [[ "$HAS_DESKTOP_SESSION" == true ]]; then
   fi
 fi
 
-# F-key app launch shortcuts, mirroring the skhd F-key scheme on umac
-# (machine-cfg/umac/skhdrc), adapted to whatever's actually installed here.
+# F-key app launch shortcuts, mirroring the skhd F-key scheme on the Macs
+# (skhdrc in machine-cfg), adapted to whatever's actually installed here.
 # Declarative: re-running this always sets custom0-6 to this exact list, so
-# it's the source of truth (like skhdrc is on umac) rather than a one-time
+# it's the source of truth (like skhdrc is on the Macs) rather than a one-time
 # seed.
 #
 # Ubuntu Budgie's Wayland session runs on labwc, not Mutter, and has no
@@ -265,8 +267,8 @@ fi
 # (also bound to Alt+F2) - a deliberate choice to mirror the Mac layout
 # exactly, confirmed with the user.
 if [[ "$HAS_DESKTOP_SESSION" == true ]]; then
-  # wlrctl (wlr-foreign-toplevel-management) is used by darkstar/scripts/
-  # ghostty-activate below to focus an existing Ghostty window instead of
+  # wlrctl (wlr-foreign-toplevel-management) is used by the host's
+  # scripts/ghostty-activate below to focus an existing Ghostty window instead of
   # always opening a new one - Ghostty's own --gtk-single-instance doesn't
   # do this, it always opens a new window on activation.
   if ! dpkg -s wlrctl &>/dev/null; then
@@ -295,7 +297,7 @@ if [[ "$HAS_DESKTOP_SESSION" == true ]]; then
     "1Password"
   )
   MK_COMMANDS=(
-    "{{ .chezmoi.homeDir }}/Developer/machine-cfg/darkstar/scripts/ghostty-activate"
+    "{{ .chezmoi.homeDir }}/Developer/machine-cfg/{{ .chezmoi.hostname }}/scripts/ghostty-activate"
     "xfce4-terminal"
     "code"
     "obsidian"

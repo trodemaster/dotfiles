@@ -1,0 +1,6 @@
+{{- /* The machine-cfg directory shared by a family of hosts, or empty. Hosts named <family>-<anything> share
+machine-cfg/<family>/ when it exists, as well as using their own machine-cfg/<hostname>/. */ -}}
+{{- $family := splitList "-" .chezmoi.hostname | first -}}
+{{- if and (ne $family .chezmoi.hostname) (stat (joinPath .chezmoi.homeDir "Developer/machine-cfg" $family)) -}}
+{{- $family -}}
+{{- end -}}
