@@ -3,14 +3,14 @@
 # HashiCorp's apt repository and the apt packages. The signing key comes from
 # run_before_ubuntu-hashicorp-key.sh.
 
-# set service restart to automatic
-sudo sed -i "/#\$nrconf{restart} = 'i';/s/.*/\$nrconf{restart} = 'a';/" /etc/needrestart/needrestart.conf
+# set service restart to automatic, where needrestart is installed
+[[ -f /etc/needrestart/needrestart.conf ]] && sudo sed -i "/#\$nrconf{restart} = 'i';/s/.*/\$nrconf{restart} = 'a';/" /etc/needrestart/needrestart.conf
 
 # add hashicorp repo (a release upgrade may have migrated it to deb822 .sources)
 if ! [[ -f /etc/apt/sources.list.d/hashicorp.list || -f /etc/apt/sources.list.d/hashicorp.sources ]]; then
   echo "Adding Hashicorp repo..."
   
-  CURRENT_RELEASE=$(lsb_release -cs)
+  CURRENT_RELEASE=$(. /etc/os-release && echo "$VERSION_CODENAME")
   
   # Check if current release is available in Hashicorp repo
   if curl -s -o /dev/null -w "%{http_code}" "https://apt.releases.hashicorp.com/dists/${CURRENT_RELEASE}/Release" | grep -q "200"; then
@@ -29,7 +29,7 @@ fi
 # migrate off the codename-mismatch fallback once HashiCorp publishes the current release
 # (the old fallback suite is signed with the retired 2023 key, so apt update fails with NO_PUBKEY)
 if grep -qs "allow-codename-mismatch" /etc/apt/sources.list.d/hashicorp.list; then
-  CURRENT_RELEASE=$(lsb_release -cs)
+  CURRENT_RELEASE=$(. /etc/os-release && echo "$VERSION_CODENAME")
   if curl -s -o /dev/null -w "%{http_code}" "https://apt.releases.hashicorp.com/dists/${CURRENT_RELEASE}/Release" | grep -q "200"; then
     echo "Hashicorp now publishes $CURRENT_RELEASE, dropping the fallback suite"
     echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com ${CURRENT_RELEASE} main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
