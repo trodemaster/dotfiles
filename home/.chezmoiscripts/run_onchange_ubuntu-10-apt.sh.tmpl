@@ -63,13 +63,22 @@ APT_PACKAGES=(
   "direnv"
 )
 
-# loop over apt packages and install them
+# install the missing ones together, which is much faster than one at a time
+MISSING=()
 for APT_PACKAGE in "${APT_PACKAGES[@]}"; do
-  if ! dpkg -s "$APT_PACKAGE" &>/dev/null; then
-    echo "Installing apt package $APT_PACKAGE..."
-    sudo apt-get install -y --fix-missing "$APT_PACKAGE"
-  fi
+  dpkg -s "$APT_PACKAGE" &>/dev/null || MISSING+=("$APT_PACKAGE")
 done
+
+if (( ${#MISSING[@]} )); then
+  echo "Installing apt packages: ${MISSING[*]}"
+  if ! sudo apt-get install -y --fix-missing "${MISSING[@]}"; then
+    # one package that this release lacks fails the whole command, so install the rest without it
+    echo "Installing them together failed, trying one at a time..."
+    for APT_PACKAGE in "${MISSING[@]}"; do
+      dpkg -s "$APT_PACKAGE" &>/dev/null || sudo apt-get install -y --fix-missing "$APT_PACKAGE"
+    done
+  fi
+fi
 
 exit 0
 {{ end -}}
