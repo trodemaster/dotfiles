@@ -113,7 +113,7 @@ func abbreviateHome(path string) string {
 	return path
 }
 
-// lookupAgentName finds the derived peer-messaging name (e.g. "daneel-cf")
+// lookupAgentName finds the derived peer-messaging name (e.g. "myrepo-cf")
 // for a session by scanning ~/.claude/sessions/*.json for a matching
 // sessionId. That name is what other sessions use to address this one via
 // SendMessage, unlike the raw session_id from the statusLine payload.

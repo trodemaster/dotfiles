@@ -38,7 +38,7 @@ with `go env GOPATH`).
 - Line 1: session name, compact model group (display name and version, effort level,
   thinking indicator, and `fast` when enabled), short session identifier, cwd, project dir
   (if different from cwd), added dirs, git branch. The identifier is the
-  derived peer-messaging agent name (e.g. `@daneel-cf`, addressable via
+  derived peer-messaging agent name (e.g. `@myrepo-cf`, addressable via
   `SendMessage`) looked up from `~/.claude/sessions/*.json` by matching
   `session_id`; falls back to `#<first 8 chars of session_id>` if no match
   is found.

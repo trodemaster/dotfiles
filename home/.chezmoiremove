@@ -6,6 +6,8 @@ script/hv
 script/install_cursor_server
 script/installtokenhelper
 script/installvault
+script/kexp
+script/limadocker
 script/machinecfg
 script/machinecfg_template
 script/macpython

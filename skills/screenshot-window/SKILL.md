@@ -139,7 +139,7 @@ Or resolve directly by app name (and optionally a title substring) without a sep
 On success:
 
 ```json
-{ "path": "/Users/blake/Desktop/Screenshot 2026-07-29 at 02.15.00 PM - Ghostty.png", "width": 2376, "height": 2034 }
+{ "path": "/Users/<you>/Desktop/Screenshot 2026-07-29 at 02.15.00 PM - Ghostty.png", "width": 2376, "height": 2034 }
 ```
 
 ---

@@ -13,15 +13,15 @@ Each `Bash` tool call spawns a **fresh bash process** — no state persists from
 
 ```bash
 export PATH="..."
-export GH_CONFIG_DIR="/Users/blake/.config/gh-work"   # baseline default, unguarded
-export VAULT_USER=blake
+export GH_CONFIG_DIR="$HOME/.config/gh-other"   # baseline default, unguarded
+export SOME_VAR=default
 if [[ -z "$_BASH_ENV_GUARD" ]]; then
   export _BASH_ENV_GUARD=1
   eval "$(direnv export bash)"    # correctly resolves GH_CONFIG_DIR on firing #1
 fi
 ```
 
-Firing #1 ran the whole file and correctly set `GH_CONFIG_DIR` via direnv. Firing #2 (same PID) hit the guard and skipped the `direnv` line — but the **unguarded baseline `export GH_CONFIG_DIR=...gh-work` above it ran again**, silently clobbering the correct value firing #1 had just computed. Net effect: `GH_CONFIG_DIR` (and any other per-repo override) was *always* wrong at the end of the call, no matter what the direnv logic did, because the last write always won and the last write was always the unguarded default.
+Firing #1 ran the whole file and correctly set `GH_CONFIG_DIR` via direnv. Firing #2 (same PID) hit the guard and skipped the `direnv` line — but the **unguarded baseline `export GH_CONFIG_DIR=...gh-other` above it ran again**, silently clobbering the correct value firing #1 had just computed. Net effect: `GH_CONFIG_DIR` (and any other per-repo override) was *always* wrong at the end of the call, no matter what the direnv logic did, because the last write always won and the last write was always the unguarded default.
 
 **The fix: put the static baseline inside the guard.** See `dot_bash_env.tmpl` — `PATH` and the machine-cfg baseline vars are inside one `if [[ -z "$_BASH_ENV_GUARD" ]]; then ... fi` block. A second same-PID sourcing of that block is then a complete no-op, so the static baseline can never re-clobber anything.
 
@@ -115,7 +115,7 @@ Implementation notes:
 - **The zero-output check** (`$_n -eq 0`): `direnv exec` hard-fails with no output at all when `.envrc` is blocked or errors. Silently ending up with no credentials is undebuggable, so this warns to stderr and returns 0 rather than erroring the whole shell.
 - **The second loop unsets anything direnv unloaded** — vars present in this shell but absent from the freshly-resolved environment. This is what makes moving between two directories with different `.envrc` files behave correctly (see "cd and Credentials" below); without it, the first directory's vars would linger after `cd`-ing into a second directory that doesn't set them.
 - Process substitution (`< <(...)`) is used for both read loops, not a pipe (`... | while read`) — a pipe puts the loop in a subshell, so `export`/`unset` inside it would not affect the calling shell at all.
-- **The function is named `__direnv_resolve` (double leading underscore), not `_direnv_resolve` (single).** This isn't stylistic — Claude Code's Bash tool restores prior shell state into each fresh invocation from a cached snapshot (`~/.claude/shell-snapshots/snapshot-bash-*.sh`), and that snapshot-capture step silently drops any function with exactly one leading underscore while preserving double-underscore and plain-named functions (confirmed via `anthropics/claude-code` issues [#55816](https://github.com/anthropics/claude-code/issues/55816) and [#40602](https://github.com/anthropics/claude-code/issues/40602), and independently reproduced in this skill's `ISSUES.md`). A single-underscore name here means `cd()`'s call to it can fail with `command not found` on a sandboxed `Bash` tool call, even though the file that defines it is completely correct. Do not rename it back to a single underscore.
+- **The function is named `__direnv_resolve` (double leading underscore), not `_direnv_resolve` (single).** This isn't stylistic — Claude Code's Bash tool restores prior shell state into each fresh invocation from a cached snapshot (`~/.claude/shell-snapshots/snapshot-bash-*.sh`), and that snapshot-capture step silently drops any function with exactly one leading underscore while preserving double-underscore and plain-named functions (confirmed via `anthropics/claude-code` issues [#55816](https://github.com/anthropics/claude-code/issues/55816) and [#40602](https://github.com/anthropics/claude-code/issues/40602), and independently reproduced). A single-underscore name here means `cd()`'s call to it can fail with `command not found` on a sandboxed `Bash` tool call, even though the file that defines it is completely correct. Do not rename it back to a single underscore.
 
 ## Handling `direnv allow`
 

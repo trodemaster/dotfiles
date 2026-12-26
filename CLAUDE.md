@@ -35,6 +35,8 @@ Every use of it is optional: with no checkout, everything here still applies. Th
 
 **machine-cfg can also be its own chezmoi source.** If it has a `chezmoi.toml`, `home/.hooks/machine-cfg-source.sh` runs chezmoi a second time with it after every `apply`, `update`, `diff` and `status`. It then installs its own files (Claude settings, for example) and this repo needs to know nothing about them. A file must belong to one source only. When you name a file (`chezmoi diff ~/.bashrc`), only this repo is used; for a machine-cfg file use `chezmoi cfg diff <file>`. `home/.hooks/pull-machine-cfg.sh` pulls machine-cfg first.
 
+**This repo is public and meant to be shared; machine-cfg is private.** Nothing about a particular person's or employer's systems goes here: no real hostnames, addresses, public keys, email addresses, internal domains, or scripts that only make sense on those systems. Put them in machine-cfg. That covers docs, examples, comments and commit messages too: use placeholders such as `<hostname>` and `/Users/<you>`.
+
 **Per-host and per-family config:** don't put hostnames in shared templates. A host's own config goes in `machine-cfg/<hostname>/`; test for the file with `stat`. Hosts named `<family>-<anything>` also get `machine-cfg/<family>/bash_profile` and `machine-cfg/<family>/scripts` when that directory exists (`home/.chezmoitemplates/family-dir`).
 
 **PATH:** every directory comes from one list, `home/.chezmoitemplates/path-dirs`, used by both `dot_bash_env.tmpl` and `dot_bash_profile.tmpl`. machine-cfg directories are included only if they exist at apply time, so run `chezmoi apply` after creating a new `scripts/` directory.

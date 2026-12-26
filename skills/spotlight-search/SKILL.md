@@ -128,8 +128,8 @@ Bare multi-word queries default to AND (intersection), not OR — `mdfind "Vault
 For a scoped refresh, use `mdimport -i` instead — it re-imports a specific file or recursively walks a directory, with no sudo required:
 
 ```bash
-mdimport -i ~/daneel/Tools/some-file.md      # single file
-mdimport -i ~/daneel                          # recursively reimport one repo/folder
+mdimport -i ~/myvault/Tools/some-file.md      # single file
+mdimport -i ~/myvault                          # recursively reimport one repo/folder
 ```
 
 Verified behavior: editing a file's content and re-running `mdimport -i <file>` immediately makes the new content searchable via `mdfind` and drops the stale content — no wait for background indexing. This is the right tool when you just changed a batch of files and want Spotlight caught up on exactly that tree, not the whole disk.
@@ -213,7 +213,7 @@ mdfind 'kMDItemContentType == "com.adobe.pdf" && kMDItemTextContent == "*quarter
 mdfind -onlyin ~/Documents 'kMDItemFSContentChangeDate > $time.today(-7) && kMDItemTextContent == "*meeting*"'
 ```
 
-## Local Learnings (verified against ~/daneel, an Obsidian vault with a `.scout/` cache dir)
+## Local Learnings (verified against ~/myvault, an Obsidian vault with a `.scout/` cache dir)
 
 - **Dot-prefixed directories are invisible to Spotlight, silently.** `.scout/` (Scout MCP's memory-bank cache) never appeared in any `mdfind` result, even for content that unambiguously matched (`grep -rl "SPIFFE"` found 52 files; `mdfind` found only the 41 that weren't under `.scout/`, i.e. exactly the 43 total once case-insensitive matches are counted). This is standard macOS behavior for hidden directories, not a bug — but it means `mdfind` cannot be used to search anything living under a dotfile/dot-directory tree (`.git/`, `.scout/`, `.obsidian/`, etc.).
 - **No OCR on images.** PNGs matched only by filename substring, never by text rendered inside the image, in this environment.
