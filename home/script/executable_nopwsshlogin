@@ -17,3 +17,23 @@ PasswordAuthentication no
 UsePAM no
 EOF
 fi
+
+if [[ "$(uname)" == "Darwin" ]]; then
+  # don't lock yourself out
+  if ! grep -qsE '^[^#]*(ssh-|ecdsa-|sk-)[^ ]+ AAAA' ~/.ssh/authorized_keys; then
+    echo "~/.ssh/authorized_keys has no key yet, leaving password login on"
+    exit 1
+  fi
+  # KbdInteractiveAuthentication asks for the account password too, through PAM. UsePAM stays on:
+  # macOS uses it for its remote login access list.
+  conf=/etc/ssh/sshd_config.d/206-lockdown.conf
+  printf '%s\n' "PermitRootLogin no" "PasswordAuthentication no" "KbdInteractiveAuthentication no" | sudo tee "$conf" >/dev/null
+  sudo chmod 644 "$conf"
+  # launchd starts a new sshd for each connection, so nothing needs a restart
+  if ! sudo /usr/sbin/sshd -t; then
+    sudo rm "$conf"
+    echo "sshd rejected the new settings, removed them again"
+    exit 1
+  fi
+  echo "Done: only ssh keys can log in"
+fi

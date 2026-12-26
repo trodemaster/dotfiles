@@ -52,15 +52,12 @@ if ! command -v /opt/local/bin/port &>/dev/null; then
 fi
 
 # configure macports sources
-# These lines change the rendered script when a port tree is cloned, so run_onchange reruns it
+# This line changes the rendered script when the port tree is cloned, so run_onchange reruns it
 # blakeports present: {{ stat (joinPath .chezmoi.homeDir "Developer/blakeports") | not | not }}
-# blakeports-private present: {{ stat (joinPath .chezmoi.homeDir "Developer/blakeports-private") | not | not }}
-# Always write sources.conf so blakeports-private (private ports) precedes blakeports
-if [[ -d {{ (joinPath .chezmoi.homeDir "Developer/blakeports") }} || -d {{ (joinPath .chezmoi.homeDir "Developer/blakeports-private") }} ]]; then
+if [[ -d {{ (joinPath .chezmoi.homeDir "Developer/blakeports") }} ]]; then
   echo "Configuring macports /opt/local/etc/macports/sources.conf"
   {
-    [[ -d {{ (joinPath .chezmoi.homeDir "Developer/blakeports-private") }} ]] && echo "file://{{ (joinPath .chezmoi.homeDir "Developer/blakeports-private") }} [default]"
-    [[ -d {{ (joinPath .chezmoi.homeDir "Developer/blakeports") }} ]] && echo "file://{{ (joinPath .chezmoi.homeDir "Developer/blakeports") }} [default]"
+    echo "file://{{ (joinPath .chezmoi.homeDir "Developer/blakeports") }} [default]"
     echo "https://mirror.fcix.net/macports/release/tarballs/ports.tar"
   } | sudo tee /opt/local/etc/macports/sources.conf
 else

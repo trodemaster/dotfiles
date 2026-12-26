@@ -1,9 +1,8 @@
 {{ if eq .chezmoi.os "darwin" -}}
 #!/usr/bin/env bash
-# Let the macports user read the port trees in ~/Developer.
-# These lines change the rendered script when a port tree is cloned, so run_onchange reruns it
+# Let the macports user read the port tree in ~/Developer.
+# This line changes the rendered script when the port tree is cloned, so run_onchange reruns it
 # blakeports present: {{ stat (joinPath .chezmoi.homeDir "Developer/blakeports") | not | not }}
-# blakeports-private present: {{ stat (joinPath .chezmoi.homeDir "Developer/blakeports-private") | not | not }}
 
 # set ACL permissions for macports user on home, Developer, and port tree directories (read-only)
 # This is idempotent: removes existing macports ACLs before adding the correct one
@@ -55,10 +54,6 @@ if id macports &>/dev/null; then
   # blakeports (public port tree)
   set_acl_idempotent {{ (joinPath .chezmoi.homeDir "Developer/blakeports") }} "user:macports allow list,search,readattr,readextattr,readsecurity,file_inherit,directory_inherit"
   apply_acl_recursive {{ (joinPath .chezmoi.homeDir "Developer/blakeports") }}
-
-  # blakeports-private (private port tree)
-  set_acl_idempotent {{ (joinPath .chezmoi.homeDir "Developer/blakeports-private") }} "user:macports allow list,search,readattr,readextattr,readsecurity,file_inherit,directory_inherit"
-  apply_acl_recursive {{ (joinPath .chezmoi.homeDir "Developer/blakeports-private") }}
 fi
 
 exit 0
