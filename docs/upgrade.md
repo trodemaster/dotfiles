@@ -2,6 +2,8 @@
 
 These steps are for machines that get their settings from this repository through chezmoi, a tool that copies settings files into your home folder and runs setup scripts. Do this once on each machine that was set up before the settings moved into this repository's `home/` folder. To check, run `ls ~/.local/share/chezmoi/home`. If you see "No such file or directory", the machine has the old layout.
 
+Do not run `chezmoi apply` before step 1. It can fetch the new `machine-cfg` without the matching new version of this repository, and then most of your Claude settings are lost until you finish these steps.
+
 1. Open a terminal and run this command. Do not leave out `--init`, which rebuilds chezmoi's own settings:
 
    ```bash
@@ -40,5 +42,5 @@ If you ran `chezmoi update` without `--init`, it may have copied files that belo
 
 | System | What was tested |
 | --- | --- |
-| Ubuntu 26.04 | An upgrade that started with plain `chezmoi update`, then the recovery above. This included a machine that does not run programs from `/tmp`. |
+| Ubuntu 26.04 | The steps above, and an upgrade that started with plain `chezmoi update`, then the recovery above. Both included a machine that does not run programs from `/tmp`. |
 | macOS | The steps above and the recovery, in a temporary home folder with chezmoi 2.75.0. The steps above also with 2.53.0. The setup scripts were left out, so their part of the upgrade is not tested on macOS. |
