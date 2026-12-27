@@ -2,6 +2,8 @@
 
 Chezmoi-managed dotfiles repo. `chezmoi apply` renders templates and runs scripts to configure the system.
 
+Planned work is in `TODO.md`.
+
 ## Layout
 
 `.chezmoiroot` makes `home/` the chezmoi source: only what is in it reaches `~`. `CLAUDE.md`, `README.md`, `docs/`, `skills/` and `tools/` are for working on this repo and stay out of `~`. In templates, `.chezmoi.sourceDir` is `<repo>/home` and `.chezmoi.workingTree` is `<repo>`.
