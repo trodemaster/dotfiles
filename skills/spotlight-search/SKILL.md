@@ -12,6 +12,8 @@ allowed-tools: Bash(mdfind *), Bash(mdls *), Bash(mdimport *), Read
 
 ```bash
 mdfind "quarterly report"                       # name or content; all words must match
+mdfind 'budget OR invoice'                      # either word; OR in capitals
+mdfind '"project status"'                       # exact phrase; needs the inner quotes
 mdfind -name "quarterly_report"                 # name only
 mdfind -onlyin ~/Downloads "invoice 2026"       # one folder and below
 mdfind 'kind:pdf budget'                        # also kind:word, kind:presentation, kind:spreadsheet
@@ -21,7 +23,7 @@ mdfind 'kMDItemFSCreationDate > $time.iso(2026-01-01)'
 ```
 
 - Plain word searches ignore case. `kMDItem...` comparisons don't unless you add `cd` after the closing quote. `CONTAINS[cd]` is not supported here: it matches nothing.
-- Combine `kMDItem...` conditions with `&&` and `||`. `kind:` doesn't work inside them; use `kMDItemContentType == "com.adobe.pdf"`.
+- Combine `kMDItem...` conditions with `&&` and `||`. Those don't work between plain words. `kind:` doesn't work inside them; use `kMDItemContentType == "com.adobe.pdf"`.
 - Results are paths only, in no order. For text around a match, run `rg -C 3` on the file, or `pdftotext <file> - | rg -C 2` for a PDF.
 
 Newest first:
