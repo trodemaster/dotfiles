@@ -6,7 +6,7 @@ allowed-tools: Bash(mdfind *), Bash(mdls *), Bash(mdimport *), Read
 
 # Spotlight search
 
-**Run `mdfind` outside the sandbox** (`dangerouslyDisableSandbox: true`). Inside it, every search returns nothing, with no error, and `mdutil -s` says "Spotlight server is disabled". Never report "not found" from a sandboxed search.
+**Run `mdfind` outside the sandbox.** If settings have `"mdfind *"` in `sandbox.excludedCommands`, a call that is only `mdfind` gets out by itself. Otherwise, or with a pipe, loop or `$(...)`, set `dangerouslyDisableSandbox: true`. Inside it, every search returns nothing, with no error, and `mdutil -s` says "Spotlight server is disabled". Never report "not found" from a sandboxed search.
 
 ## Queries
 

@@ -21,3 +21,5 @@ If both have a skill with the same name, machine-cfg wins. Only these two folder
 3. Commit and push from inside the repo, so direnv picks the right GitHub account.
 4. For dotfiles, run `chezmoi update`. For machine-cfg, run `chezmoi apply`. Either one adds and removes the links in `~/.claude/skills/`. Don't create them by hand.
 5. Check that `ls -l ~/.claude/skills/<name>` points where you expect.
+
+To review or improve a skill's content, use `skill-optimizer`.

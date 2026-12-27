@@ -16,7 +16,7 @@ If a VM hangs, starts slowly or won't stop, read [troubleshooting.md](troublesho
 | `limactl start` | Never works. macOS refuses with `VZErrorDomain Code=2 ... "Virtualization is not available on this hardware"`. The hardware is fine |
 | `limactl stop` | Never works. The sandbox blocks the signal to the VM's process, and the command waits forever. Stop that call and run it again outside the sandbox |
 
-Run `start` and `stop` outside the sandbox: set `dangerouslyDisableSandbox: true` on that one call.
+Run `start` and `stop` outside the sandbox: set `dangerouslyDisableSandbox: true` on that one call, unless `excludedCommands` already covers it (below).
 
 ## Settings for a new VM
 
