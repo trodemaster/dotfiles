@@ -64,6 +64,7 @@ machine-cfg/
 │   ├── claude/settings.json
 │   └── scripts/
 └── <host>/                     one machine
+    ├── CLAUDE.md               index of this machine's notes
     ├── bash_env
     ├── bash_profile
     ├── ssh_config
@@ -77,6 +78,8 @@ machine-cfg/
 ```
 
 Anything else in the repository, such as notes or service files, is ignored by dotfiles.
+
+Keep each `<host>/CLAUDE.md` short. Claude loads it every time it works in that folder, so use it as an index: what the machine is, the rules that always apply, what is still open, and a table that says which file covers which topic. Put the details in those files, such as `storage.md` or `<service>/README.md`.
 
 ## Files dotfiles reads
 
