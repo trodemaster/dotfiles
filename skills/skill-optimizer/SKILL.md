@@ -5,7 +5,7 @@ description: Review and improve existing skills so that they are correct, short 
 
 # Skill optimizer
 
-A skill should hold only what Claude can't know or would get wrong. Wrong instructions cost more than long ones, so run what the skill says (read-only commands, in the sandbox and outside it) before you judge its wording. If a skill is correct and still needed, leave it alone.
+A skill should hold only what Claude can't know or would get wrong. Wrong instructions cost more than long ones, so run what the skill says (read-only commands, in the sandbox and outside it) before you judge its wording. If a skill is correct and still needed, leave it alone. Check its use first, even for one skill: one that is never used may only need removing.
 
 ## Built-in tools
 
