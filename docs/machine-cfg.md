@@ -70,6 +70,7 @@ machine-cfg/
     ├── authorized_keys
     ├── portlist
     ├── skhdrc
+    ├── rex.lua
     ├── scripts/
     ├── claude/settings.json
     └── copilot/settings.json
@@ -124,6 +125,7 @@ After each plain `chezmoi apply`, `update`, `diff` or `status`, dotfiles runs ch
 | --- | --- | --- |
 | `claude/settings*.json` | Merged into `~/.claude/settings.json` | All are added together. See below |
 | `rex/hosts.lua` | Linked to `~/.config/rex/hosts.lua`. Rex is a terminal app | Shared only |
+| `<host>/rex.lua` | Linked to `~/.config/rex/local.lua`, which `rex/hosts.lua` loads. Rex settings for one machine | Host only |
 | `<host>/skhdrc` | On macOS, linked to `~/.skhdrc`, the keyboard shortcuts for skhd | Host only |
 | `obsisian/plugins/<name>/` | Linked into each vault named in `obsisian/vaults`. Obsidian is a notes app, and a vault is a folder of notes | Shared only |
 
@@ -259,6 +261,12 @@ Check that each file is valid with `jq . <file>`. An invalid one stops the apply
 rex.host{ label = "server1", endpoints = { "ssh://server1" } }
 ```
 
+End it with this line, which loads `<host>/rex.lua` on a machine that has one:
+
+```lua
+pcall(require, "local")
+```
+
 ## Create one from scratch
 
 You need dotfiles installed first. See the [README](../README.md).
@@ -378,6 +386,7 @@ target this repo does not install does nothing. */ -}}
 {{- $links := dict
   ".skhdrc" (joinPath .chezmoi.hostname "skhdrc")
   ".config/rex/hosts.lua" "rex/hosts.lua"
+  ".config/rex/local.lua" (joinPath .chezmoi.hostname "rex.lua")
   ".claude/settings.json" "claude/settings.json"
   ".aws/config" "aws/config"
   ".copilot/settings.json" "copilot/settings.json"
@@ -407,6 +416,12 @@ Library/
 
 ```
 {{ .chezmoi.workingTree }}/rex/hosts.lua
+```
+
+`home/dot_config/rex/symlink_local.lua.tmpl`
+
+```
+{{ .chezmoi.workingTree }}/{{ .chezmoi.hostname }}/rex.lua
 ```
 
 `home/dot_claude/modify_settings.json.tmpl`
@@ -692,7 +707,7 @@ rm -f "$CLEANED"
 2. List which of the known files it has:
 
    ```bash
-   for f in .chezmoiroot chezmoi.toml .gitignore scripts/chezmoi-cfg home/.chezmoiignore home/symlink_dot_skhdrc.tmpl home/dot_config/rex/symlink_hosts.lua.tmpl home/dot_claude/modify_settings.json.tmpl home/.chezmoiscripts/run_obsidian-plugins.sh.tmpl gitconfig claude/settings.json bash_env bash_profile ssh_config authorized_keys portlist skills claude/settings.darwin.json claude/settings.linux.json aws/config rex/hosts.lua copilot obsisian/plugins; do [ -e "$f" ] && echo "yes  $f" || echo "no   $f"; done
+   for f in .chezmoiroot chezmoi.toml .gitignore scripts/chezmoi-cfg home/.chezmoiignore home/symlink_dot_skhdrc.tmpl home/dot_config/rex/symlink_hosts.lua.tmpl home/dot_config/rex/symlink_local.lua.tmpl home/dot_claude/modify_settings.json.tmpl home/.chezmoiscripts/run_obsidian-plugins.sh.tmpl gitconfig claude/settings.json bash_env bash_profile ssh_config authorized_keys portlist skills claude/settings.darwin.json claude/settings.linux.json aws/config rex/hosts.lua copilot obsisian/plugins; do [ -e "$f" ] && echo "yes  $f" || echo "no   $f"; done
    ```
 
    If any of the first nine says `no`, copy it from [Files to copy](#files-to-copy). Every machine-cfg should also have the next two, `gitconfig` and `claude/settings.json`. The rest are optional.
