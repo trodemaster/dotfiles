@@ -41,7 +41,7 @@ Example: "If the repository, the place where your project files are stored, is m
 
 Do not use these words or phrases in your own prose: "leverage," "utilize," "robust," "seamless," "streamline," "delve," "comprehensive," "note that," "it's important to," and "as mentioned above." Say what you mean or cut the phrase. Keep exact interface labels, commands, and quotes intact when the reader needs them as written.
 
-When Blake flags a new word or phrase as agent English, add it to this list in the maintained source copy of `SKILL.md`. Add it once and use the updated list on the current draft.
+When the user flags a new word or phrase as agent English, add it to this list in the maintained source copy of `SKILL.md`. Add it once and use the updated list on the current draft.
 
 ## Check before delivering
 
