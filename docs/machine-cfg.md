@@ -59,6 +59,7 @@ machine-cfg/
 │   ├── vscode-agent-settings.json
 │   ├── excluded-skills         skills Copilot must not get
 │   └── hooks/*.json
+├── sshd/10-login-grace.conf
 ├── <family>/                   shared by machines named <family>-<anything>
 │   ├── bash_profile
 │   ├── claude/settings.json
@@ -127,6 +128,7 @@ After each plain `chezmoi apply`, `update`, `diff` or `status`, dotfiles runs ch
 | File | Where it goes | Shared and host |
 | --- | --- | --- |
 | `claude/settings*.json` | Merged into `~/.claude/settings.json` | All are added together. See below |
+| `sshd/10-login-grace.conf` | On Linux, copied to `/etc/ssh/sshd_config.d/` with sudo, and sshd is reloaded | Shared only |
 | `rex/hosts.lua` | Linked to `~/.config/rex/hosts.lua`. Rex is a terminal app | Shared only |
 | `<host>/rex.lua` | Linked to `~/.config/rex/local.lua`, which `rex/hosts.lua` loads. Rex settings for one machine | Host only |
 | `<host>/skhdrc` | On macOS, linked to `~/.skhdrc`, the keyboard shortcuts for skhd | Host only |
@@ -502,6 +504,37 @@ if jq -en --argjson a "$cur" --argjson b "$new" "$same" >/dev/null; then
 else
   printf '%s\n' "$new"
 fi
+```
+
+`home/.chezmoiscripts/run_sshd-login-grace.sh.tmpl`
+
+```bash
+{{ if eq .chezmoi.os "linux" -}}
+#!/usr/bin/env bash
+# Install sshd/10-login-grace.conf and reload sshd. Does nothing when it is already in place.
+SRC={{ joinPath .chezmoi.workingTree "sshd/10-login-grace.conf" | quote }}
+DST=/etc/ssh/sshd_config.d/10-login-grace.conf
+[ -f "$SRC" ] && [ -d "${DST%/*}" ] || exit 0 # no ssh server here
+cmp -s "$SRC" "$DST" && exit 0
+
+sshd=$(command -v sshd || echo /usr/sbin/sshd)
+old=$(cat "$DST" 2>/dev/null)
+sudo install -m 644 "$SRC" "$DST" || exit 1
+if ! sudo "$sshd" -t; then
+	# put back what was there, so sshd can still start
+	if [ -n "$old" ]; then printf '%s\n' "$old" | sudo tee "$DST" >/dev/null; else sudo rm "$DST"; fi
+	echo "sshd rejected the config; $DST left as it was" >&2
+	exit 1
+fi
+echo "Installed $DST"
+# the service is called ssh or sshd, depending on the distribution
+for unit in ssh sshd; do
+	systemctl cat "$unit.service" &>/dev/null || continue
+	sudo systemctl try-reload-or-restart "$unit.service"
+	break
+done
+exit 0
+{{ end -}}
 ```
 
 `home/.chezmoiscripts/run_obsidian-plugins.sh.tmpl`
