@@ -128,7 +128,7 @@ After each plain `chezmoi apply`, `update`, `diff` or `status`, dotfiles runs ch
 | File | Where it goes | Shared and host |
 | --- | --- | --- |
 | `claude/settings*.json` | Merged into `~/.claude/settings.json` | All are added together. See below |
-| `sshd/10-login-grace.conf` | On Linux, copied to `/etc/ssh/sshd_config.d/` with sudo, and sshd is reloaded | Shared only |
+| `sshd/10-login-grace.conf` | Copied to `/etc/ssh/sshd_config.d/` with sudo. On Linux, sshd is reloaded | Shared only |
 | `rex/hosts.lua` | Linked to `~/.config/rex/hosts.lua`. Rex is a terminal app | Shared only |
 | `<host>/rex.lua` | Linked to `~/.config/rex/local.lua`, which `rex/hosts.lua` loads. Rex settings for one machine | Host only |
 | `<host>/skhdrc` | On macOS, linked to `~/.skhdrc`, the keyboard shortcuts for skhd | Host only |
@@ -509,9 +509,9 @@ fi
 `home/.chezmoiscripts/run_sshd-login-grace.sh.tmpl`
 
 ```bash
-{{ if eq .chezmoi.os "linux" -}}
 #!/usr/bin/env bash
 # Install sshd/10-login-grace.conf and reload sshd. Does nothing when it is already in place.
+# macOS starts sshd for each connection, so there is nothing to reload there.
 SRC={{ joinPath .chezmoi.workingTree "sshd/10-login-grace.conf" | quote }}
 DST=/etc/ssh/sshd_config.d/10-login-grace.conf
 [ -f "$SRC" ] && [ -d "${DST%/*}" ] || exit 0 # no ssh server here
@@ -534,7 +534,6 @@ for unit in ssh sshd; do
 	break
 done
 exit 0
-{{ end -}}
 ```
 
 `home/.chezmoiscripts/run_obsidian-plugins.sh.tmpl`
