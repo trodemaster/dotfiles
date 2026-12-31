@@ -1,1 +1,8 @@
+{{- /* Rex.app downloads newer servers beside itself. Link the one it runs, so that a `rex` command which starts a
+       server doesn't start the older copy inside the app. The bundled copy is the fallback until one is downloaded. */ -}}
+{{- $downloaded := joinPath .chezmoi.homeDir "Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex" -}}
+{{- if stat $downloaded -}}
+{{- $downloaded -}}
+{{- else -}}
 /Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex
+{{- end }}
